@@ -4,6 +4,7 @@ Set-StrictMode -Version 2.0
 . "$PSScriptRoot\Ui.ps1"
 . "$PSScriptRoot\Checks.ps1"
 . "$PSScriptRoot\Tools.ps1"
+. "$PSScriptRoot\Restore.ps1"
 
 function Get-CurrentIdFile { return (Join-Path $env:USERPROFILE 'CSE216\current-id.txt') }
 
