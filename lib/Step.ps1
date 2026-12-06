@@ -68,6 +68,8 @@ function Invoke-Step {
     # Runs a step body with the shared error handling. Exit codes: 0 done, 1 stopped, 2 wrong order.
     param([Parameter(Mandatory)][scriptblock]$Body, [string]$Folder)
     try {
+        # Every step needs an elevated window; a normal window would make the restore point fail.
+        if (-not (Test-IsAdmin)) { throw 'This window is not running as administrator. Close it, open PowerShell as administrator (right-click Start, Terminal (Admin)), go to the same folder and run the same command again.' }
         & $Body
     } catch {
         $e = $_
