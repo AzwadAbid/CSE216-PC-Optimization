@@ -19,7 +19,7 @@ Invoke-Step -Folder $folder -Body {
     }
     Assert-Prerequisite $folder 'cleanup'
     Write-ChangesBanner 'CLEANUP' 'Uninstalls Geekbench (if added by this assignment), deletes downloaded tools.'
-    foreach ($x in (Invoke-Cleanup -Folder $folder)) { Write-Stamp -Kind OK -Text $x }
+    foreach ($x in (Invoke-Cleanup -Folder $folder)) { if ($x -like 'NOTE: *') { Write-Stamp -Kind NOTE -Text $x.Substring(6) } else { Write-Stamp -Kind OK -Text $x } }
     Write-StepLog $folder 'cleanup complete'
     Write-Para 'Kept: your working folder, report.html, the ZIP and the restore point CSE216-Before-Tweaks. The debloat changes and your startup choices stay as they are.' 'Gray'
     Write-Stamp -Kind COMPLETE -Text 'All steps are done. Upload your ZIP to Classroom if you have not yet.'

@@ -3,6 +3,7 @@ BeforeAll {
     . "$PSScriptRoot\..\lib\Ui.ps1"
     . "$PSScriptRoot\..\lib\Answers.ps1"
     . "$PSScriptRoot\..\lib\Restore.ps1"
+    . "$PSScriptRoot\..\lib\Measure.ps1"
     . "$PSScriptRoot\..\lib\Report.ps1"
     Mock Get-BootInfo { [pscustomobject]@{ bootId = 'seq:1'; bootSeq = 1; lastBootUtc = '2026-12-06T00:00:00Z'; uptimeSeconds = 10 } }
     $script:fx = Join-Path $PSScriptRoot 'fixtures'
@@ -150,6 +151,36 @@ Describe 'Invoke-Cleanup' {
         Should -Invoke Uninstall-Geekbench -Times 1 -Exactly
         Should -Invoke Set-ThrottleValue -Times 1 -Exactly -ParameterFilter { $null -eq $Value }
         Should -Invoke Remove-ToolsFolder -Times 1 -Exactly
+    }
+}
+
+Describe 'Geekbench uninstall' {
+    It 'finds the uninstaller in quoted, unquoted and argument forms' {
+        $d = Join-Path $TestDrive 'Program Files (x86)\Geekbench 6'; New-Item -ItemType Directory -Force $d | Out-Null
+        $u = Join-Path $d 'uninstall.exe'; Set-Content $u 'x'
+        Get-UninstallerPath $u | Should -Be $u
+        Get-UninstallerPath ('"{0}" /S' -f $u) | Should -Be $u
+        Get-UninstallerPath ('{0} /S' -f $u) | Should -Be $u
+    }
+    It 'runs the uninstaller from an unquoted path with spaces and waits until Geekbench is gone' {
+        $d = Join-Path $TestDrive 'P F\Geekbench 6'; New-Item -ItemType Directory -Force $d | Out-Null
+        $u = Join-Path $d 'uninstall.exe'; Set-Content $u 'x'
+        Mock Get-ItemProperty { [pscustomobject]@{ DisplayName = 'Geekbench 6'; UninstallString = $u } } -ParameterFilter { "$Path" -like '*WOW6432Node*' }
+        Mock Get-ItemProperty { } -ParameterFilter { "$Path" -notlike '*WOW6432Node*' }
+        Mock Start-Process { }
+        Mock Start-Sleep { }
+        $script:polls = 0
+        Mock Get-GeekbenchExe { $script:polls++; if ($script:polls -lt 3) { 'C:\gb.exe' } else { $null } }
+        Uninstall-Geekbench | Should -BeTrue
+        Should -Invoke Start-Process -Times 1 -Exactly -ParameterFilter { $FilePath -eq $u }
+    }
+    It 'cleanup says so when Geekbench could not be removed' {
+        Mock Uninstall-Geekbench { $false }
+        Mock Remove-ToolsFolder { }
+        Mock Set-ThrottleValue { }
+        $done = Invoke-Cleanup -Folder (New-FilledFolder)
+        ($done -join "`n") | Should -Match 'NOTE: Geekbench could not be removed'
+        ($done -join "`n") | Should -Not -Match 'Geekbench uninstalled'
     }
 }
 

@@ -53,7 +53,7 @@ Invoke-Step -Folder $folder -Body {
     Write-Para 'Upload the ZIP to the Google Classroom assignment and click Turn in.' 'White'
     $a = Read-TypedAnswer 'Remove Geekbench and the downloaded tools now? Type CLEANUP, or LATER' @('CLEANUP', 'LATER')
     if ($a -eq 'CLEANUP') {
-        foreach ($x in (Invoke-Cleanup -Folder $folder)) { Write-Stamp -Kind OK -Text $x }
+        foreach ($x in (Invoke-Cleanup -Folder $folder)) { if ($x -like 'NOTE: *') { Write-Stamp -Kind NOTE -Text $x.Substring(6) } else { Write-Stamp -Kind OK -Text $x } }
         Write-StepLog $folder 'cleanup complete'
         Write-Para 'Keep the restore point. If anything is wrong later, use System Restore and choose CSE216-Before-Tweaks.' 'Gray'
     } else {

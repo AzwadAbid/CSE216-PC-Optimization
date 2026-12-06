@@ -310,14 +310,31 @@ function Invoke-ReportStep {
 }
 
 # ---------- cleanup ----------
+function Get-UninstallerPath {
+    # UninstallString may be quoted, unquoted with spaces (Geekbench 6 writes it unquoted), or followed by arguments.
+    param([Parameter(Mandatory)][string]$UninstallString)
+    $u = $UninstallString.Trim()
+    if ($u.StartsWith('"')) { return $u.Substring(1, $u.IndexOf('"', 1) - 1) }
+    if (Test-Path -LiteralPath $u -PathType Leaf) { return $u }
+    $m = [regex]::Match($u, '^(.+?\.exe)(\s|$)', 'IgnoreCase')
+    if ($m.Success) { return $m.Groups[1].Value }
+    return $u
+}
+
 function Uninstall-Geekbench {
+    # Returns $true when Geekbench is gone. The NSIS uninstaller relaunches itself from TEMP, so -Wait alone
+    # returns early; wait up to 2 minutes for geekbench6.exe to disappear.
     foreach ($k in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*') {
-        foreach ($e in @(Get-ItemProperty $k -ErrorAction SilentlyContinue | Where-Object { $_.PSObject.Properties.Name -contains 'DisplayName' -and $_.DisplayName -like 'Geekbench 6*' })) {
-            $u = [string]$e.UninstallString
-            $exe = if ($u.StartsWith('"')) { $u.Substring(1, $u.IndexOf('"', 1) - 1) } else { ($u -split '\s+')[0] }
+        foreach ($e in @(Get-ItemProperty -Path $k -ErrorAction SilentlyContinue | Where-Object { $_ -and $_.PSObject.Properties.Name -contains 'DisplayName' -and $_.DisplayName -like 'Geekbench 6*' })) {
+            $exe = Get-UninstallerPath ([string]$e.UninstallString)
             if (Test-Path -LiteralPath $exe) { Start-Process -FilePath $exe -ArgumentList '/S' -Wait | Out-Null }
         }
     }
+    for ($i = 0; $i -lt 60; $i++) {
+        if (-not (Get-GeekbenchExe)) { return $true }
+        Start-Sleep -Seconds 2
+    }
+    return $false
 }
 
 function Remove-ToolsFolder {
@@ -331,7 +348,9 @@ function Invoke-Cleanup {
     $pre = $false
     if ($s['stages'].Contains('check')) { $pre = [bool]$s['stages']['check']['data']['geekbenchPreinstalled'] }
     $done = @()
-    if (-not $pre) { Uninstall-Geekbench; $done += 'Geekbench uninstalled' } else { $done += 'Geekbench kept (you had it before)' }
+    if ($pre) { $done += 'Geekbench kept (you had it before)' }
+    elseif (Uninstall-Geekbench) { $done += 'Geekbench uninstalled' }
+    else { $done += 'NOTE: Geekbench could not be removed automatically. Remove it in Settings > Apps > Installed apps.' }
     Remove-ToolsFolder; $done += 'Downloaded tools deleted'
     if ($s['stages'].Contains('restorePoint') -and $s['stages']['restorePoint']['data']['throttleOverridden']) {
         Set-ThrottleValue -Value $s['stages']['restorePoint']['data']['throttlePrevious']
