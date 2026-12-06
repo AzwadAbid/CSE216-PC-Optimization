@@ -14,7 +14,7 @@
 **Before you start**
 - **Back up your coursework** (OneDrive, Google Drive or a USB drive).
 - If BitLocker or device encryption is on, step 1 asks you to save the recovery key first (account.microsoft.com/devices/recoverykey).
-- **The restore point is a safety net, not a guarantee.** It does not bring back removed Store apps (reinstall them from the Microsoft Store) and it occasionally fails.
+- **The restore point is a safety net, not a guarantee.** In testing it brought back the removed apps and settings, but System Restore occasionally fails; a missing app can be reinstalled from the Microsoft Store.
 - **Time:** about 1.5-2 hours, **up to 3 hours on older laptops**. You can stop and continue later. Mac: add 2-3 hours for setting up the VM.
 - **Only download from the Classroom link**, and check that the release code shown in step 1 matches Classroom. Running administrator scripts from the internet is normally unsafe; this release is a reviewed exception for this course.
 
@@ -65,7 +65,7 @@ Upload the one file `<ID>_CSE216.zip` (step 9 creates it) to the Classroom assig
 ## 5. Troubleshooting
 
 - **"This step cannot run yet"**: run the command it prints. **"Restart the PC first"**: restart, log in, run the same command.
-- **Something is wrong after the changes**: Start, type *Create a restore point*, **System Restore**, choose `CSE216-Before-Tweaks`. Reinstall removed Store apps from the Microsoft Store.
+- **Something is wrong after the changes**: Start, type *Create a restore point*, **System Restore**, choose `CSE216-Before-Tweaks`. Your files and working folder are kept. If an app is still missing afterwards, reinstall it from the Microsoft Store.
 - **Printing stopped**: press Win+R, `services.msc`, **Print Spooler**, **Start**.
 - **A Geekbench upload failed**: type `RETRY`; check your internet connection first.
 - **Anything else**: reply on the Classroom assignment with a photo of the screen, before the deadline.
