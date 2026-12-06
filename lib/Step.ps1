@@ -1,0 +1,80 @@
+# lib/Step.ps1 - loads the libraries and holds what every step file shares.
+Set-StrictMode -Version 2.0
+. "$PSScriptRoot\State.ps1"
+. "$PSScriptRoot\Ui.ps1"
+. "$PSScriptRoot\Checks.ps1"
+. "$PSScriptRoot\Tools.ps1"
+
+function Get-CurrentIdFile { return (Join-Path $env:USERPROFILE 'CSE216\current-id.txt') }
+
+function Resolve-StudentId {
+    param([string]$StudentId)
+    $f = Get-CurrentIdFile
+    if (-not $StudentId -and (Test-Path $f)) {
+        $saved = (Get-Content -Raw -Encoding UTF8 $f).Trim()
+        if (Test-StudentId $saved) { return $saved }
+    }
+    while (-not (Test-StudentId $StudentId)) {
+        if ($StudentId) { Write-Host '  A student ID is exactly 7 digits, for example 2210345.' -ForegroundColor Yellow }
+        $StudentId = Read-TypedAnswer 'Type your 7-digit student ID'
+    }
+    New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null
+    Write-Utf8File -Path $f -Text $StudentId
+    return $StudentId
+}
+
+function Get-RestartsLeft {
+    param($State)
+    $done = @('restorePoint', 'predict', 'afterReboot1' | Where-Object { $State['stages'].Contains($_) }).Count
+    return (3 - $done)
+}
+
+function Get-StepArgs {
+    param([hashtable]$Bound)
+    $a = @()
+    foreach ($k in $Bound.Keys) {
+        $v = $Bound[$k]
+        if ($v -is [switch]) { if ($v) { $a += "-$k" } } else { $a += "-$k"; $a += [string]$v }
+    }
+    return $a
+}
+
+function Write-NextCommand {
+    param([string]$Command, [string]$Before)
+    if ($Before) { Write-Para $Before 'White' }
+    Write-Host ''
+    Write-Host '  Next, run:' -ForegroundColor DarkGray
+    Write-Host "    $Command" -ForegroundColor Cyan
+    Write-Host ''
+}
+
+function Write-StepLog {
+    param([string]$Folder, [string]$Text)
+    try {
+        if ($Folder -and (Test-Path $Folder)) {
+            $line = '{0}  {1}' -f [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ'), $Text
+            [IO.File]::AppendAllText((Join-Path $Folder 'log.txt'), $line + [Environment]::NewLine, (New-Object System.Text.UTF8Encoding $false))
+        }
+    } catch { }
+}
+
+function Invoke-Step {
+    # Runs a step body with the shared error handling. Exit codes: 0 done, 1 stopped, 2 wrong order.
+    param([Parameter(Mandatory)][scriptblock]$Body, [string]$Folder)
+    try {
+        & $Body
+    } catch {
+        $e = $_
+        if ($e.FullyQualifiedErrorId -like 'PrereqMissing*') {
+            Write-Stamp -Kind NOTE -Text 'This step cannot run yet.'
+            Write-Para $e.Exception.Message 'White' 11
+            exit 2
+        }
+        Write-Host ''
+        Write-Stamp -Kind STOP -Text 'The step stopped because of an error.'
+        Write-Para ([string]$e.Exception.Message) 'White' 11
+        Write-Para 'Nothing more was changed. Fix the problem above if you can, then run the same command again. If it keeps happening, reply on the Classroom assignment with a photo of this screen.' 'Gray' 11
+        Write-StepLog -Folder $Folder -Text ("ERROR " + $e.Exception.Message + " @ " + $e.InvocationInfo.PositionMessage)
+        exit 1
+    }
+}
