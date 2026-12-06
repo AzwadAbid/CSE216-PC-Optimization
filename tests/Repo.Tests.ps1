@@ -1,0 +1,27 @@
+BeforeDiscovery {
+    $script:root = Split-Path $PSScriptRoot -Parent
+}
+BeforeAll {
+    $script:root = Split-Path $PSScriptRoot -Parent
+    $script:ps1 = Get-ChildItem -Path $script:root -Recurse -Filter *.ps1 | Where-Object { $_.FullName -notmatch '\\\.superpowers\\|\\grading\\' }
+}
+
+Describe 'Repo rules' {
+    It 'all ps1 files are ASCII' {
+        $bad = foreach ($f in $script:ps1) { if ([IO.File]::ReadAllBytes($f.FullName) | Where-Object { $_ -gt 127 } | Select-Object -First 1) { $f.Name } }
+        $bad | Should -BeNullOrEmpty
+    }
+    It 'never uses iex/Invoke-Expression/DownloadString/Start-Transcript/manage-bde protectors' {
+        $src = $script:ps1 | Where-Object { $_.Name -notlike '*.Tests.ps1' }
+        if (-not $src) { Set-ItResult -Skipped -Because 'no scripts yet'; return }
+        Select-String -Path $src.FullName -Pattern '\biex\b|Invoke-Expression|DownloadString|Start-Transcript|-protectors' | Should -BeNullOrEmpty
+    }
+    It 'never disables Defender or Smart App Control' {
+        $src = $script:ps1 | Where-Object { $_.Name -notlike '*.Tests.ps1' }
+        if (-not $src) { Set-ItResult -Skipped -Because 'no scripts yet'; return }
+        Select-String -Path $src.FullName -Pattern 'Set-MpPreference|DisableRealtimeMonitoring|VerifiedAndReputablePolicyState' | Should -BeNullOrEmpty
+    }
+    It 'has .gitattributes forcing CRLF for ps1' {
+        Get-Content (Join-Path $script:root '.gitattributes') | Should -Contain '*.ps1 text eol=crlf'
+    }
+}
