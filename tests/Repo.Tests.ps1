@@ -36,6 +36,24 @@ Describe 'Repo rules' {
             $t | Should -Match 'Invoke-InWindowsPowerShell'
         }
     }
+    It 'every command used by the step files and libraries exists after loading lib\Step.ps1' {
+        $probe = Join-Path $TestDrive 'probe.ps1'
+        $lines = @(
+            ('. "{0}"' -f (Join-Path $script:root 'lib\Step.ps1')),
+            ('. "{0}"' -f (Join-Path $script:root 'lib\Orchestrator.ps1')),
+            'foreach ($f in $args) {',
+            '  $ast = [System.Management.Automation.Language.Parser]::ParseFile($f, [ref]$null, [ref]$null)',
+            '  $own = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true) | ForEach-Object Name)',
+            '  $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true) | ForEach-Object { $_.GetCommandName() } |',
+            '    Where-Object { $_ -and $_ -match ''^[A-Za-z]+-[A-Za-z]+$'' -and $own -notcontains $_ -and -not (Get-Command $_ -ErrorAction SilentlyContinue) } |',
+            '    ForEach-Object { (Split-Path $f -Leaf) + '': '' + $_ }',
+            '}'
+        )
+        Set-Content -Path $probe -Value $lines -Encoding ASCII
+        $files = @(Get-ChildItem (Join-Path $script:root 'steps'), (Join-Path $script:root 'lib') -Filter *.ps1 | ForEach-Object FullName) + (Join-Path $script:root 'Run-Assignment.ps1')
+        $missing = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $probe @files 2>&1
+        $missing | Sort-Object -Unique | Should -BeNullOrEmpty
+    }
     It 'has .gitattributes forcing CRLF for ps1' {
         Get-Content (Join-Path $script:root '.gitattributes') | Should -Contain '*.ps1 text eol=crlf'
     }

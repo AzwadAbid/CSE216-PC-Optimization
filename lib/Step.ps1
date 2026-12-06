@@ -9,6 +9,7 @@ Set-StrictMode -Version 2.0
 . "$PSScriptRoot\Startup.ps1"
 . "$PSScriptRoot\Debloat.ps1"
 . "$PSScriptRoot\Answers.ps1"
+. "$PSScriptRoot\Report.ps1"
 
 function Get-CurrentIdFile { return (Join-Path $env:USERPROFILE 'CSE216\current-id.txt') }
 
