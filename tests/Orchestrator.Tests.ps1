@@ -15,12 +15,13 @@ Describe 'Get-NextStageCommand' {
         $c = Get-NextStageCommand -Folder (New-StateFolder @())
         $c.Script | Should -Be 'steps\00-check.ps1'
         $c.Arguments.Count | Should -Be 0
+        $c.Arguments | Should -BeOfType [hashtable]
     }
     It 'passes -Stage After for the AFTER measurement' {
         $f = New-StateFolder @('check', 'restorePoint', 'measureBefore', 'benchBefore', 'debloat', 'startup', 'optional', 'predict')
         $c = Get-NextStageCommand -Folder $f
         $c.Script | Should -Be 'steps\02-measure.ps1'
-        $c.Arguments | Should -Be @('-Stage', 'After')
+        $c.Arguments.Stage | Should -Be 'After'
     }
     It 'returns nothing when every stage is done' {
         $all = @('check', 'restorePoint', 'measureBefore', 'benchBefore', 'debloat', 'startup', 'optional', 'predict', 'afterReboot1', 'measureAfter', 'benchAfter', 'report', 'cleanup')
@@ -56,6 +57,16 @@ Describe 'Invoke-Assignment' {
         $f = New-StateFolder @()
         $script:args = $null
         Invoke-Assignment -Folder $f -StudentId '2210345' -Runner { param($s, $a) $script:args = $a; return 1 } | Out-Null
-        $script:args | Should -Be @('-StudentId', '2210345')
+        $script:args | Should -BeOfType [hashtable]
+        $script:args.StudentId | Should -Be '2210345'
+    }
+}
+
+Describe 'Run-Assignment runner' {
+    It 'named arguments reach the step as parameters' {
+        $d = Join-Path $TestDrive 'steps'; New-Item -ItemType Directory -Force $d | Out-Null
+        Set-Content (Join-Path $d 'probe.ps1') 'param([string]$StudentId, [string]$Stage) "$StudentId|$Stage"'
+        $a = @{ Stage = 'After'; StudentId = '2210345' }
+        & (Join-Path $d 'probe.ps1') @a | Should -Be '2210345|After'
     }
 }

@@ -14,9 +14,9 @@ $folder = Get-WorkingFolder $StudentId
 if (-not (Test-Path $folder)) { New-Item -ItemType Directory -Force $folder | Out-Null }
 $root = $PSScriptRoot
 $runner = {
-    param($script, $arguments)
+    param($file, $arguments)
     $global:LASTEXITCODE = 0
-    & (Join-Path $root $script) @arguments
+    & (Join-Path $root $file) @arguments
     return [int]$global:LASTEXITCODE
 }
 $code = Invoke-Assignment -Folder $folder -StudentId $StudentId -Runner $runner

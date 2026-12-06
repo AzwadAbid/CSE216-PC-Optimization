@@ -9,12 +9,15 @@ function Get-NextStageName {
 }
 
 function Get-NextStageCommand {
-    # -> @{ Stage; Script = 'steps\NN-name.ps1'; Arguments = @(...) } or $null when everything is done.
+    # -> @{ Stage; Script = 'steps\NN-name.ps1'; Arguments = @{ Name = value } } or $null when everything is done.
+    # Arguments is a hashtable: only hashtable splatting passes named parameters to a script.
     param([Parameter(Mandatory)][string]$Folder)
     $k = Get-NextStageName -Folder $Folder
     if (-not $k) { return $null }
     $parts = @($script:StageCommand[$k] -split '\s+' | Where-Object { $_ })
-    return [pscustomobject]@{ Stage = $k; Script = ($parts[0] -replace '^\.\\', ''); Arguments = @($parts | Select-Object -Skip 1) }
+    $named = @{}
+    for ($i = 1; $i -lt $parts.Count; $i += 2) { $named[$parts[$i].TrimStart('-')] = $parts[$i + 1] }
+    return [pscustomobject]@{ Stage = $k; Script = ($parts[0] -replace '^\.\\', ''); Arguments = $named }
 }
 
 function Invoke-Assignment {
@@ -25,7 +28,8 @@ function Invoke-Assignment {
         if (-not $c) { return 0 }
         $pre = Get-PrereqError -Folder $Folder -Stage $c.Stage
         if ($pre -and $pre.Reason -eq 'RestartNeeded') { return 0 }
-        $code = & $Runner $c.Script (@($c.Arguments) + @('-StudentId', $StudentId))
+        $named = $c.Arguments.Clone(); $named['StudentId'] = $StudentId
+        $code = & $Runner $c.Script $named
         if ($code -ne 0) { return $code }
         if (-not (Test-StageDone $Folder $c.Stage)) { return 0 }
         if ($c.Stage -eq 'report' -or $c.Stage -eq 'cleanup') { return 0 }
