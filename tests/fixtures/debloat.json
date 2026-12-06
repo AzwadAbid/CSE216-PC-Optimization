@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "commit": "5d88bfe",
+  "parameters": [
+    "-Silent"
+  ],
+  "appsBefore": [
+    "Microsoft.BingNews",
+    "Microsoft.WindowsCalculator"
+  ],
+  "appsAfter": [
+    "Microsoft.WindowsCalculator"
+  ],
+  "removed": [
+    "Microsoft.BingNews"
+  ],
+  "verified": true
+}

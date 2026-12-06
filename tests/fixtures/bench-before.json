@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "stage": "before",
+  "mode": "Cli",
+  "runs": [
+    {
+      "index": 1,
+      "url": "https://browser.geekbench.com/v6/cpu/101",
+      "single": 1200,
+      "multi": 5800,
+      "utc": "x"
+    },
+    {
+      "index": 2,
+      "url": "https://browser.geekbench.com/v6/cpu/102",
+      "single": 1210,
+      "multi": 5824,
+      "utc": "x"
+    }
+  ],
+  "errors": [],
+  "linkMissing": false
+}

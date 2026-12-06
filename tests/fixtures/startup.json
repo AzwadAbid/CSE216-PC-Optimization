@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "before": [
+    {
+      "Key": "Run|Steam",
+      "Name": "Steam",
+      "Enabled": true,
+      "Publisher": "Valve",
+      "Source": "Run",
+      "Tag": "None"
+    }
+  ],
+  "after": [],
+  "changed": [
+    {
+      "Key": "Run|Steam",
+      "Name": "Steam",
+      "Change": "disabled"
+    },
+    {
+      "Key": "Run|Discord",
+      "Name": "Discord",
+      "Change": "disabled"
+    }
+  ],
+  "other": {
+    "LogonTasks": 5,
+    "AutoServices": 90
+  }
+}

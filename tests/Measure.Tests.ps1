@@ -70,6 +70,14 @@ Describe 'Get-IdleSamples' {
         Mock Get-MemoryNow { $script:k++; [pscustomobject]@{ CommittedGB = @(3.0, 9.0, 4.0)[$script:k - 1]; AvailableGB = 4.0 } }
         (Get-IdleSamples -Count 3 -Seconds 60).CommittedGB | Should -Be 4.0
     }
+    It 'reports the spread (max - min) of the three readings' {
+        $script:k = 0
+        Mock Get-MemoryNow { $script:k++; [pscustomobject]@{ CommittedGB = @(3.0, 9.0, 4.0)[$script:k - 1]; AvailableGB = 4.0 } }
+        $s = Get-IdleSamples -Count 3 -Seconds 60
+        $s.Spread.committedGB | Should -Be 6.0
+        $s.Spread.availableGB | Should -Be 0
+        $s.Spread.processes | Should -Be 0
+    }
 }
 
 Describe 'Printer safety' {

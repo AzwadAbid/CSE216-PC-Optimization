@@ -182,6 +182,11 @@ function Get-IdleSamples {
     $topCpu = @($all | Sort-Object cpuPct -Descending | Select-Object -First 10)
     $topRam = @($all | Sort-Object ramMB -Descending | Select-Object -First 10)
     $busy = @($topCpu | Where-Object { $script:NoiseProcesses -contains $_.name -and $_.cpuPct -gt 0 }).Count -gt 0
+    $range = { param($v) $v = @($v | Where-Object { $null -ne $_ } | ForEach-Object { [double]$_ }); if ($v.Count) { $m = $v | Measure-Object -Maximum -Minimum; [math]::Round($m.Maximum - $m.Minimum, 3) } else { $null } }
+    $spread = [ordered]@{
+        committedGB = (& $range @($mem | ForEach-Object { $_.CommittedGB })); availableGB = (& $range @($mem | ForEach-Object { $_.AvailableGB }))
+        processes = (& $range $pc); runningServices = (& $range $svc); idleCpuPct = (& $range $cpu)
+    }
     return [pscustomobject]@{
         CommittedGB           = Get-Median ([double[]]@($mem | ForEach-Object { $_.CommittedGB }))
         AvailableGB           = Get-Median ([double[]]@($mem | ForEach-Object { $_.AvailableGB }))
@@ -194,6 +199,7 @@ function Get-IdleSamples {
         TopRam                = $topRam
         BusyFlag              = [bool]$busy
         AllProcesses          = $all
+        Spread                = [pscustomobject]$spread
     }
 }
 

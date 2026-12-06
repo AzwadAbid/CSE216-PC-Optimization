@@ -116,7 +116,7 @@ Invoke-Step -Folder $folder -Body {
         os            = @{ caption = $sys.os; build = $sys.build; ubr = $sys.ubr; displayVersion = $sys.displayVersion }
         bootLoad      = @{ busySeconds = $boot.BusySeconds; readAtUptime = $boot.ReadAtUptime; logicalProcessors = $boot.LogicalProcessors; loginOffsetSeconds = $boot.LoginOffsetSeconds; lateLogin = $boot.LateLogin; topBootProcesses = $boot.TopBootProcesses; label = 'single boot, indicative' }
         settle        = @{ met = $settle.Met; seconds = $settle.Seconds; avgCpuPct = $settle.AvgCpuPct }
-        idle          = @{ committedGB = $idle.CommittedGB; availableGB = $idle.AvailableGB; processes = $idle.Processes; runningServices = $idle.RunningServices; startupEnabled = $idle.StartupEnabled; idleCpuPct = $idle.IdleCpuPct; contextSwitchesPerSec = $idle.ContextSwitchesPerSec; busyFlag = $idle.BusyFlag; topCpu = $idle.TopCpu; topRam = $idle.TopRam }
+        idle          = @{ committedGB = $idle.CommittedGB; availableGB = $idle.AvailableGB; processes = $idle.Processes; runningServices = $idle.RunningServices; startupEnabled = $idle.StartupEnabled; idleCpuPct = $idle.IdleCpuPct; contextSwitchesPerSec = $idle.ContextSwitchesPerSec; busyFlag = $idle.BusyFlag; topCpu = $idle.TopCpu; topRam = $idle.TopRam; spread = $idle.Spread }
         processes     = $idle.AllProcesses
         printers      = Get-PrinterSafety
         optional      = Get-OptionalTweakState

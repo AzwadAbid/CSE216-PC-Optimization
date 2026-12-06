@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "stage": "before",
+  "studentId": "2210345",
+  "utc": "2026-12-06T10:00:00Z",
+  "uptimeSeconds": 900,
+  "bootId": "seq:5",
+  "os": {
+    "caption": "Microsoft Windows 11 Home",
+    "build": 26200,
+    "ubr": 1000,
+    "displayVersion": "25H2"
+  },
+  "bootLoad": {
+    "busySeconds": 612,
+    "readAtUptime": 480,
+    "logicalProcessors": 8,
+    "loginOffsetSeconds": 41,
+    "lateLogin": false,
+    "topBootProcesses": [
+      {
+        "name": "MsMpEng",
+        "cpuSeconds": 60.2
+      },
+      {
+        "name": "explorer",
+        "cpuSeconds": 12.0
+      }
+    ],
+    "label": "single boot, indicative"
+  },
+  "settle": {
+    "met": true,
+    "seconds": 120,
+    "avgCpuPct": 3.1
+  },
+  "idle": {
+    "committedGB": 3.1,
+    "availableGB": 4.2,
+    "processes": 214,
+    "runningServices": 120,
+    "startupEnabled": 11,
+    "idleCpuPct": 1.2,
+    "contextSwitchesPerSec": 3500,
+    "busyFlag": false,
+    "topCpu": [
+      {
+        "name": "explorer",
+        "cpuPct": 0.3,
+        "ramMB": 120,
+        "count": 1
+      }
+    ],
+    "topRam": [
+      {
+        "name": "MsMpEng",
+        "cpuPct": 0.1,
+        "ramMB": 250,
+        "count": 1
+      }
+    ],
+    "spread": {
+      "committedGB": 0.05,
+      "availableGB": 0.06,
+      "processes": 2,
+      "runningServices": 1,
+      "idleCpuPct": 0.4
+    }
+  },
+  "processes": [
+    {
+      "name": "explorer",
+      "count": 1,
+      "cpuPct": 0.3,
+      "ramMB": 120
+    },
+    {
+      "name": "Widgets",
+      "count": 1,
+      "cpuPct": 0.2,
+      "ramMB": 95
+    },
+    {
+      "name": "Steam",
+      "count": 2,
+      "cpuPct": 0.4,
+      "ramMB": 180
+    },
+    {
+      "name": "SearchApp",
+      "count": 1,
+      "cpuPct": 0.0,
+      "ramMB": 60
+    },
+    {
+      "name": "C:\\Users\\rafiq\\AppData\\Local\\Discord\\Discord",
+      "count": 1,
+      "cpuPct": 0.1,
+      "ramMB": 150
+    }
+  ],
+  "printers": {
+    "spoolerStatus": "Running",
+    "spoolerStartType": "Automatic",
+    "printers": [
+      "HP LaserJet",
+      "Microsoft Print to PDF"
+    ]
+  },
+  "optional": {
+    "AnimationsOn": true,
+    "SearchIndexing": "Auto/Running",
+    "SysMain": "Auto/Running",
+    "UpdatePaused": false,
+    "UltimatePlan": false,
+    "PowerPlanId": "x"
+  },
+  "system": {
+    "cpu": "Intel Core i5-8250U",
+    "cores": 4,
+    "logical": 8,
+    "ramGB": 8.0,
+    "model": "HP Laptop 15",
+    "os": "Microsoft Windows 11 Home",
+    "build": 26200,
+    "ubr": 1000,
+    "displayVersion": "25H2",
+    "disks": [
+      "SSD"
+    ]
+  },
+  "fingerprint": "abababababababababababababababababababababababababababababababab",
+  "release": "v2026-autumn"
+}
