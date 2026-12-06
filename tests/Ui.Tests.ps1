@@ -90,3 +90,19 @@ Describe 'Read-TypedAnswer' {
         $env:CSE216_TEST_ANSWERS = $null
     }
 }
+
+Describe 'Wait-Enter in test mode' {
+    AfterEach { $env:CSE216_TEST_ANSWERS = $null; $env:CSE216_TEST_PAUSE_SECONDS = $null }
+    It 'returns at once without a pause setting' {
+        Mock Write-Host { }; Mock Start-Sleep { }
+        $env:CSE216_TEST_ANSWERS = 'x.json'
+        Wait-Enter 'Press Enter'
+        Should -Invoke Start-Sleep -Times 0 -Exactly
+    }
+    It 'pauses for the tester when CSE216_TEST_PAUSE_SECONDS is set' {
+        Mock Write-Host { }; Mock Start-Sleep { }
+        $env:CSE216_TEST_ANSWERS = 'x.json'; $env:CSE216_TEST_PAUSE_SECONDS = '45'
+        Wait-Enter 'Press Enter'
+        Should -Invoke Start-Sleep -Times 1 -Exactly -ParameterFilter { $Seconds -eq 45 }
+    }
+}

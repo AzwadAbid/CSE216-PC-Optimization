@@ -246,6 +246,10 @@ function Wait-Enter {
     param([string]$Prompt = 'Press Enter to continue.')
     Write-Host ''
     Write-Host "  $Prompt" -NoNewline -ForegroundColor White
-    if ($env:CSE216_TEST_ANSWERS) { Write-Host ''; return }
+    if ($env:CSE216_TEST_ANSWERS) {
+        Write-Host ''
+        if ($env:CSE216_TEST_PAUSE_SECONDS) { Start-Sleep -Seconds ([int]$env:CSE216_TEST_PAUSE_SECONDS) }   # tester acts like a student meanwhile
+        return
+    }
     [void](Read-Host)
 }
