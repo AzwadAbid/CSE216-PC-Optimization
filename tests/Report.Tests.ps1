@@ -106,6 +106,15 @@ Describe 'New-SubmissionZip' {
         $t | Should -Not -Match 'Widgets.*Steam.*SearchApp'   # the whole BEFORE list
         $t | Should -Not -Match 'secret'
     }
+    It 'copied files keep their content (state, prediction, reflection)' {
+        $f = New-FilledFolder
+        $d = Join-Path $TestDrive ([guid]::NewGuid().ToString('N'))
+        Expand-Archive -LiteralPath (New-SubmissionZip -Folder $f -StudentId '2210345') -DestinationPath $d
+        $st = Get-Content -Raw (Join-Path $d 'data\state.json') | ConvertFrom-Json
+        @($st.stages.PSObject.Properties.Name) | Should -Contain 'measureAfter'
+        Get-Content -Raw (Join-Path $d 'reflection.txt') | Should -Match '### Q3 ###'
+        Get-Content -Raw (Join-Path $d 'prediction.txt') | Should -Match '### PREDICTION ###'
+    }
     It 'the zip is named STUDENTID_CSE216.zip' {
         $f = New-FilledFolder
         Split-Path (New-SubmissionZip -Folder $f -StudentId '2210345') -Leaf | Should -Be '2210345_CSE216.zip'

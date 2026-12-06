@@ -250,7 +250,7 @@ function Protect-PersonalText {
 
 function Copy-ProtectedText {
     param([string]$Source, [string]$Dest, [string]$Text)
-    if ($null -eq $Text) { $Text = [IO.File]::ReadAllText($Source, [Text.Encoding]::UTF8) }
+    if (-not $PSBoundParameters.ContainsKey('Text')) { $Text = [IO.File]::ReadAllText($Source, [Text.Encoding]::UTF8) }   # [string] defaults to '', never $null
     $dir = Split-Path $Dest
     if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
     [IO.File]::WriteAllText($Dest, (Protect-PersonalText $Text), (New-Object System.Text.UTF8Encoding $false))
