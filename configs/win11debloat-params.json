@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "tool": "Raphire/Win11Debloat",
+  "release": "2026.10.30",
+  "commit": "5d88bfe9ef2be5a8a643166a6400eb78a30c46ec",
+  "parameters": [
+    "-Silent",
+    "-CLI",
+    "-AppRemovalTarget",
+    "CurrentUser",
+    "-RemoveApps",
+    "-Apps",
+    "Clipchamp.Clipchamp,Microsoft.3DBuilder,Microsoft.549981C3F5F10,Microsoft.BingFinance,Microsoft.BingFoodAndDrink,Microsoft.BingHealthAndFitness,Microsoft.BingNews,Microsoft.BingSports,Microsoft.BingTranslator,Microsoft.BingTravel,Microsoft.BingWeather,XP9CXNGPPJ97XX,Microsoft.Windows.AIHub,Microsoft.PCManager,Microsoft.MicrosoftPCManager,Microsoft.Getstarted,Microsoft.Messaging,Microsoft.Microsoft3DViewer,Microsoft.MicrosoftOfficeHub,Microsoft.MicrosoftPowerBIForWindows,Microsoft.MicrosoftSolitaireCollection,Microsoft.MixedReality.Portal,Microsoft.NetworkSpeedTest,Microsoft.Office.Sway,Microsoft.OneConnect,Microsoft.Print3D,Microsoft.PowerAutomateDesktop,Microsoft.SkypeApp,Microsoft.Windows.DevHome,Microsoft.WindowsAlarms,Microsoft.WindowsFeedbackHub,Microsoft.WindowsMaps,Microsoft.WindowsSoundRecorder,Microsoft.XboxApp,Microsoft.ZuneVideo,MicrosoftCorporationII.MicrosoftFamily,MicrosoftCorporationII.QuickAssist,ACGMediaPlayer,ActiproSoftwareLLC,AdobeSystemsIncorporated.AdobePhotoshopExpress,Amazon.com.Amazon,Asphalt8Airborne,AutodeskSketchBook,CaesarsSlotsFreeCasino,COOKINGFEVER,CyberLinkMediaSuiteEssentials,DisneyMagicKingdoms,DrawboardPDF,Duolingo-LearnLanguagesforFree,FACEBOOK.FACEBOOK,FarmVille2CountryEscape,Flipboard,HiddenCity,iHeartRadio,Facebook.Instagram,king.com.BubbleWitch3Saga,king.com.CandyCrushSaga,king.com.CandyCrushSodaSaga,LinkedInforWindows,MarchofEmpires,NYTCrossword,OneCalendar,PandoraMediaInc,PhototasticCollage,PicsArt-PhotoStudio,PolarrPhotoEditorAcademicEdition,flaregamesGmbH.RoyalRevolt,Sidia.LiveWallpaper,SlingTV,BytedancePte.Ltd.TikTok,TuneInRadio,WinZipUniversal",
+    "-DisableTelemetry",
+    "-DisableSuggestions",
+    "-DisableEdgeAds",
+    "-DisableLockscreenTips",
+    "-DisableBing",
+    "-DisableCopilot",
+    "-DisableRecall",
+    "-DisableClickToDo",
+    "-DisableWidgets",
+    "-HideChat",
+    "-ShowKnownFileExt",
+    "-Hide3dObjects"
+  ],
+  "humanList": [
+    "Removes app (if installed): Microsoft Clipchamp",
+    "Removes app (if installed): 3D Builder",
+    "Removes app (if installed): Cortana",
+    "Removes app (if installed): Money",
+    "Removes app (if installed): MSN Food & Drink",
+    "Removes app (if installed): MSN Health & Fitness",
+    "Removes app (if installed): News",
+    "Removes app (if installed): MSN Sports",
+    "Removes app (if installed): Microsoft Translator",
+    "Removes app (if installed): MSN Travel",
+    "Removes app (if installed): Weather",
+    "Removes app (if installed): Microsoft Copilot",
+    "Removes app (if installed): Copilot+ AI Hub",
+    "Removes app (if installed): PC Manager",
+    "Removes app (if installed): Tips",
+    "Removes app (if installed): Operator messages",
+    "Removes app (if installed): 3D Viewer",
+    "Removes app (if installed): Microsoft 365 Copilot",
+    "Removes app (if installed): Power BI",
+    "Removes app (if installed): Solitaire & Casual Games",
+    "Removes app (if installed): Mixed Reality Portal",
+    "Removes app (if installed): Network Speed Test",
+    "Removes app (if installed): Sway",
+    "Removes app (if installed): Mobile Plans",
+    "Removes app (if installed): Print 3D",
+    "Removes app (if installed): Power Automate",
+    "Removes app (if installed): Skype",
+    "Removes app (if installed): Dev Home",
+    "Removes app (if installed): Clock",
+    "Removes app (if installed): Feedback Hub",
+    "Removes app (if installed): Maps",
+    "Removes app (if installed): Sound Recorder",
+    "Removes app (if installed): Xbox Console Companion",
+    "Removes app (if installed): Movies & TV",
+    "Removes app (if installed): Family",
+    "Removes app (if installed): Quick Assist",
+    "Removes app (if installed): ACG Player",
+    "Removes app (if installed): Actipro apps (Code Writer)",
+    "Removes app (if installed): Adobe Express Photos",
+    "Removes app (if installed): Amazon",
+    "Removes app (if installed): Asphalt 8: Airborne",
+    "Removes app (if installed): Autodesk SketchBook",
+    "Removes app (if installed): Caesars Casino - Casino Slots Game",
+    "Removes app (if installed): Cooking Fever",
+    "Removes app (if installed): CyberLink Media Suite",
+    "Removes app (if installed): Disney Magic Kingdoms",
+    "Removes app (if installed): Drawboard PDF",
+    "Removes app (if installed): Duolingo",
+    "Removes app (if installed): Facebook",
+    "Removes app (if installed): FarmVille 2: Country Escape",
+    "Removes app (if installed): Flipboard",
+    "Removes app (if installed): Hidden City: Hidden Object Adventure",
+    "Removes app (if installed): iHeart: Radio, Music, Podcasts",
+    "Removes app (if installed): Instagram",
+    "Removes app (if installed): Bubble Witch 3 Saga",
+    "Removes app (if installed): Candy Crush Saga",
+    "Removes app (if installed): Candy Crush Soda Saga",
+    "Removes app (if installed): LinkedIn",
+    "Removes app (if installed): March of Empires",
+    "Removes app (if installed): NYT Crossword",
+    "Removes app (if installed): One Calendar",
+    "Removes app (if installed): Pandora",
+    "Removes app (if installed): Phototastic Collage",
+    "Removes app (if installed): Picsart - Photo Studio",
+    "Removes app (if installed): Polarr Pro Photo Editor",
+    "Removes app (if installed): Royal Revolt! / Royal Revolt 2",
+    "Removes app (if installed): Samsung Live Wallpaper",
+    "Removes app (if installed): Sling TV",
+    "Removes app (if installed): TikTok",
+    "Removes app (if installed): TuneIn Radio",
+    "Removes app (if installed): WinZip Universal",
+    "Changes setting: Disable telemetry, tracking & targeted ads",
+    "Changes setting: Disable tips, tricks & suggested content throughout Windows",
+    "Changes setting: Disable ads, suggestions and newsfeed in Edge",
+    "Changes setting: Disable tips & tricks on the lock screen",
+    "Changes setting: Disable Bing web search & Copilot integration in search",
+    "Changes setting: Disable Microsoft Copilot",
+    "Changes setting: Disable Windows Recall",
+    "Changes setting: Disable Click To Do, AI text & image analysis",
+    "Changes setting: Disable widgets on the taskbar & lock screen",
+    "Changes setting: Hide Chat (meet now) icon on the taskbar",
+    "Changes setting: Show file extensions for known file types",
+    "Changes setting: Hide '3D objects' folder under 'This PC'"
+  ],
+  "excluded": [
+    {
+      "item": "CreateRestorePoint",
+      "reason": "Win11Debloat's own restore point (ours already exists)"
+    },
+    {
+      "item": "DisableAISvcAutoStart",
+      "reason": "sets a service (WSAIFabricSvc) to Manual"
+    },
+    {
+      "item": "DisableModernStandbyNetworking",
+      "reason": "network/power policy change"
+    },
+    {
+      "item": "DisableStoreSearchSuggestions",
+      "reason": "denies access to a file in your profile (store.db); not undone by System Restore"
+    },
+    {
+      "item": "Microsoft.MicrosoftStickyNotes",
+      "reason": "notes stored on the PC would be deleted"
+    },
+    {
+      "item": "Microsoft.Office.OneNote",
+      "reason": "notes stored on the PC would be deleted"
+    },
+    {
+      "item": "Microsoft.MicrosoftJournal",
+      "reason": "notes stored on the PC would be deleted"
+    },
+    {
+      "item": "Microsoft.Todos",
+      "reason": "task lists stored on the PC would be deleted"
+    },
+    {
+      "item": "MSTeams",
+      "reason": "used for classes and meetings"
+    },
+    {
+      "item": "MicrosoftTeams",
+      "reason": "used for chats and calls"
+    },
+    {
+      "item": "SpotifyAB.SpotifyMusic",
+      "reason": "offline downloads would be deleted"
+    },
+    {
+      "item": "4DF9E0F8.Netflix",
+      "reason": "offline downloads would be deleted"
+    },
+    {
+      "item": "AmazonVideo.PrimeVideo",
+      "reason": "offline downloads would be deleted"
+    },
+    {
+      "item": "HULULLC.HULUPLUS",
+      "reason": "offline downloads would be deleted"
+    },
+    {
+      "item": "Disney.37853FC22B2CE",
+      "reason": "offline downloads would be deleted"
+    }
+  ]
+}
