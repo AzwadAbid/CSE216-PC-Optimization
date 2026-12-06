@@ -336,6 +336,15 @@ function Write-JsonFile {
     [IO.File]::WriteAllText($Path, $json, (New-Object System.Text.UTF8Encoding $false))
 }
 
+function Read-GeekbenchScore {
+    param([Parameter(Mandatory, Position = 0)][string]$Label)
+    while ($true) {
+        $a = [string](Read-TypedAnswer ("Type the $Label Score from the result page"))
+        if ($a -match '^\s*(\d{2,6})\s*$') { return [int]$Matches[1] }
+        Write-Host '  Type the number only, for example 1234.' -ForegroundColor Yellow
+    }
+}
+
 function Invoke-BenchStage {
     param([Parameter(Mandatory)][ValidateSet('Before', 'After')][string]$Stage, [Parameter(Mandatory)][string]$Folder, [int]$Runs = 2, [int]$CoolDownSeconds = 120, [scriptblock]$OnTick)
     $links = @(); $errors = @(); $claims = @()
@@ -347,7 +356,18 @@ function Invoke-BenchStage {
         if ($OnTick) { & $OnTick 'run' $i }
         try {
             $r = Invoke-GeekbenchRun -Index $i
-            $links += [pscustomobject]@{ index = $i; url = $r.Url; single = $r.Single; multi = $r.Multi; utc = $r.Utc }
+            $single = $r.Single; $multi = $r.Multi; $typed = $false
+            if ($null -eq $single -or $null -eq $multi) {
+                # The free Geekbench CLI prints only the result link; the student reads the two scores off that page.
+                if (-not $env:CSE216_TEST_ANSWERS) { try { Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList $r.Url } catch { } }
+                Write-Host ''
+                Write-Host ("  Your result page opens in the browser: {0}" -f $r.Url) -ForegroundColor White
+                Write-Host '  Type the two scores shown at the top of that page.' -ForegroundColor White
+                $single = Read-GeekbenchScore 'Single-Core'
+                $multi = Read-GeekbenchScore 'Multi-Core'
+                $typed = $true
+            }
+            $links += [pscustomobject]@{ index = $i; url = $r.Url; single = $single; multi = $multi; scoresTyped = $typed; utc = $r.Utc }
             if ($r.ClaimUrl) { $claims += $r.ClaimUrl }
         } catch {
             $errors += ("run {0}: {1}" -f $i, $_.Exception.Message)

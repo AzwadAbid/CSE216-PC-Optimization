@@ -72,3 +72,27 @@ Describe 'Invoke-BenchStage' {
         (Get-Content -Raw (Join-Path $f 'local-only\geekbench-claim-links.txt')) | Should -Match 'claim'
     }
 }
+
+Describe 'Typed Geekbench scores' {
+    BeforeAll { . "$PSScriptRoot\..\lib\Ui.ps1" }
+    BeforeEach { Mock Start-Process { } }
+    It 'asks for the scores from the result page when Geekbench does not print them' {
+        Mock Invoke-GeekbenchRun { [pscustomobject]@{ Index = $Index; Url = "https://browser.geekbench.com/v6/cpu/5$Index"; ClaimUrl = $null; Single = $null; Multi = $null; Utc = 'x' } }
+        $script:q = New-Object System.Collections.Queue
+        foreach ($a in '1200', 'abc', '5800', '1210', '5824') { $script:q.Enqueue($a) }
+        Mock Read-TypedAnswer { $script:q.Dequeue() }
+        $r = Invoke-BenchStage -Stage Before -Folder (New-TestFolder)
+        $r.Links[0].single | Should -Be 1200
+        $r.Links[0].multi | Should -Be 5800
+        $r.Links[1].single | Should -Be 1210
+        $r.Links[1].multi | Should -Be 5824
+        $r.Links[0].scoresTyped | Should -BeTrue
+    }
+    It 'keeps printed scores without asking' {
+        Mock Invoke-GeekbenchRun { [pscustomobject]@{ Index = $Index; Url = "https://browser.geekbench.com/v6/cpu/6$Index"; ClaimUrl = $null; Single = 1000; Multi = 4000; Utc = 'x' } }
+        Mock Read-TypedAnswer { '1' }
+        $r = Invoke-BenchStage -Stage Before -Folder (New-TestFolder)
+        Should -Invoke Read-TypedAnswer -Times 0 -Exactly
+        $r.Links[0].scoresTyped | Should -BeFalse
+    }
+}
