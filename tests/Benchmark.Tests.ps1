@@ -1,0 +1,74 @@
+BeforeAll {
+    . "$PSScriptRoot\..\lib\State.ps1"
+    . "$PSScriptRoot\..\lib\Measure.ps1"
+    Mock Start-Sleep { }
+    Mock Write-Host { }
+    Mock Get-BootInfo { [pscustomobject]@{ bootId = 'seq:1'; bootSeq = 1; lastBootUtc = '2026-12-06T00:00:00Z'; uptimeSeconds = 10 } }
+    function New-TestFolder {
+        $p = Join-Path $TestDrive ([guid]::NewGuid().ToString('N') + '\2210345_CSE216')
+        New-Item -ItemType Directory -Force $p | Out-Null
+        return $p
+    }
+}
+
+Describe 'Test-GeekbenchUrl' {
+    It 'accepts a public CPU result link' { Test-GeekbenchUrl 'https://browser.geekbench.com/v6/cpu/12345678' | Should -BeTrue }
+    It 'rejects non-geekbench links' -ForEach @(
+        @{ u = 'http://browser.geekbench.com/v6/cpu/1' }, @{ u = 'https://evil.example/v6/cpu/1' },
+        @{ u = 'https://browser.geekbench.com/v6/cpu/1?x' }, @{ u = 'https://browser.geekbench.com/v5/cpu/1' },
+        @{ u = 'https://browser.geekbench.com/v6/cpu/1/claim?key=abc' }, @{ u = '' }
+    ) { Test-GeekbenchUrl $u | Should -BeFalse }
+}
+
+Describe 'ConvertFrom-GeekbenchOutput' {
+    It 'finds the result link and scores, not the claim link' {
+        $out = @'
+Uploading results to the Geekbench Browser. This could take a minute or two
+depending on the speed of your internet connection.
+
+Upload succeeded. Visit the following link and view your results online:
+
+  https://browser.geekbench.com/v6/cpu/9876543
+
+Visit the following link and add this result to your profile:
+
+  https://browser.geekbench.com/v6/cpu/9876543/claim?key=123456
+
+  Single-Core Score             2311
+  Multi-Core Score             11807
+'@
+        $r = ConvertFrom-GeekbenchOutput $out
+        $r.Url | Should -Be 'https://browser.geekbench.com/v6/cpu/9876543'
+        $r.ClaimUrl | Should -Match '/claim\?key='
+        $r.Single | Should -Be 2311
+        $r.Multi | Should -Be 11807
+    }
+}
+
+Describe 'Invoke-BenchStage' {
+    It 'upload failure keeps measurements and marks link missing' {
+        $f = New-TestFolder
+        Mock Invoke-Geekbench { throw 'offline' }
+        $r = Invoke-BenchStage -Stage Before -Folder $f
+        $r.Links.Count | Should -Be 0
+        (Get-AssignmentState $f).stages.benchBefore.data.linkMissing | Should -BeTrue
+    }
+    It 'two runs with a 120 s cool-down between them' {
+        $f = New-TestFolder
+        $script:n = 0
+        Mock Invoke-Geekbench { $script:n++; "https://browser.geekbench.com/v6/cpu/10$($script:n)`n Single-Core Score 1000`n Multi-Core Score 4000" }
+        $r = Invoke-BenchStage -Stage After -Folder $f
+        $r.Links.Count | Should -Be 2
+        Should -Invoke Start-Sleep -ParameterFilter { $Seconds -eq 120 } -Times 1 -Exactly
+        $s = Get-AssignmentState $f
+        $s.stages.benchAfter.data.linkMissing | Should -BeFalse
+        Test-Path (Join-Path $f 'data\bench-after.json') | Should -BeTrue
+    }
+    It 'claim links stay in local-only' {
+        $f = New-TestFolder
+        Mock Invoke-Geekbench { "https://browser.geekbench.com/v6/cpu/77`nhttps://browser.geekbench.com/v6/cpu/77/claim?key=9`n Single-Core Score 1`n Multi-Core Score 2" }
+        $null = Invoke-BenchStage -Stage Before -Folder $f
+        (Get-Content -Raw (Join-Path $f 'data\bench-before.json')) | Should -Not -Match 'claim'
+        (Get-Content -Raw (Join-Path $f 'local-only\geekbench-claim-links.txt')) | Should -Match 'claim'
+    }
+}

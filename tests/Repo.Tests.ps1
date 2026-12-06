@@ -21,6 +21,21 @@ Describe 'Repo rules' {
         if (-not $src) { Set-ItResult -Skipped -Because 'no scripts yet'; return }
         Select-String -Path $src.FullName -Pattern 'Set-MpPreference|DisableRealtimeMonitoring|VerifiedAndReputablePolicyState' | Should -BeNullOrEmpty
     }
+    It 'every script parses without errors' {
+        $bad = foreach ($f in $script:ps1) {
+            $tok = $null; $err = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tok, [ref]$err)
+            if ($err) { "$($f.Name): $($err[0].Message)" }
+        }
+        $bad | Should -BeNullOrEmpty
+    }
+    It 'every step file loads lib\Step.ps1 and has the relaunch guard' {
+        foreach ($f in (Get-ChildItem (Join-Path $script:root 'steps') -Filter *.ps1)) {
+            $t = Get-Content -Raw $f.FullName
+            $t | Should -Match ([regex]::Escape('lib\Step.ps1'))
+            $t | Should -Match 'Invoke-InWindowsPowerShell'
+        }
+    }
     It 'has .gitattributes forcing CRLF for ps1' {
         Get-Content (Join-Path $script:root '.gitattributes') | Should -Contain '*.ps1 text eol=crlf'
     }
