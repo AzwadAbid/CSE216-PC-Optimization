@@ -23,6 +23,14 @@ Describe 'Answer templates' {
         $m = [regex]::Matches((Get-Content -Raw $p), '(?m)^### ([A-Z0-9-]+) ###') | ForEach-Object { $_.Groups[1].Value }
         $m | Should -Be @('STARTUP', 'OPTIONAL', 'SHARED-PC', 'Q1', 'Q2', 'Q3')
     }
+    It 'the answer check lists sections in the template order' {
+        @((Get-ReflectionMinWords).Keys) | Should -Be @('STARTUP', 'OPTIONAL', 'SHARED-PC', 'Q1', 'Q2', 'Q3')
+        $p = Join-Path $TestDrive 'order.txt'
+        New-AnswerTemplate -Kind Reflection -Path $p
+        $r = Read-AnswerFile $p (Get-ReflectionMinWords)
+        $names = @($r.Problems | ForEach-Object { if ($_ -match '### ([A-Z0-9-]+) ###') { $Matches[1] } })
+        $names | Should -Be @('STARTUP', 'OPTIONAL', 'SHARED-PC', 'Q1', 'Q2', 'Q3')
+    }
     It 'a filled prediction passes' {
         $p = Join-Path $TestDrive 'p3.txt'
         New-AnswerTemplate -Kind Prediction -Path $p

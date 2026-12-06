@@ -21,8 +21,8 @@ $script:ReflectionParts = [ordered]@{
         'Use your own numbers; if your data did not show a cost, explain why. (60-100 words)')
 }
 
-function Get-PredictionMinWords { return @{ PREDICTION = 30 } }
-function Get-ReflectionMinWords { return @{ STARTUP = 40; OPTIONAL = 1; 'SHARED-PC' = 1; Q1 = 40; Q2 = 40; Q3 = 40 } }
+function Get-PredictionMinWords { return [ordered]@{ PREDICTION = 30 } }
+function Get-ReflectionMinWords { return [ordered]@{ STARTUP = 40; OPTIONAL = 1; 'SHARED-PC' = 1; Q1 = 40; Q2 = 40; Q3 = 40 } }
 
 function New-AnswerTemplate {
     param([Parameter(Mandatory, Position = 0)][ValidateSet('Prediction', 'Reflection')][string]$Kind, [Parameter(Mandatory, Position = 1)][string]$Path)
@@ -54,7 +54,7 @@ function Get-WordCount {
 }
 
 function Read-AnswerFile {
-    param([Parameter(Mandatory, Position = 0)][string]$Path, [Parameter(Mandatory, Position = 1)][hashtable]$MinWords)
+    param([Parameter(Mandatory, Position = 0)][string]$Path, [Parameter(Mandatory, Position = 1)][System.Collections.IDictionary]$MinWords)
     $problems = New-Object System.Collections.Generic.List[string]
     $sections = [ordered]@{}
     if (-not (Test-Path -LiteralPath $Path)) {
@@ -79,7 +79,7 @@ function Read-AnswerFile {
 
 function Wait-AnswerFile {
     # Opens the file in Notepad, waits for Enter, checks it, shows what was read, asks to confirm.
-    param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][hashtable]$MinWords, [Parameter(Mandatory)][string]$Kind)
+    param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][System.Collections.IDictionary]$MinWords, [Parameter(Mandatory)][string]$Kind)
     if ($env:CSE216_TEST_ANSWERS) {
         $content = Get-TestAnswer -Prompt "FILE:$Kind"
         [IO.File]::WriteAllText($Path, $content, (New-Object System.Text.UTF8Encoding $false))
