@@ -17,7 +17,7 @@ function Get-PageTable {
     if (-not (Get-Variable -Name CSE216Page -Scope Global -ErrorAction SilentlyContinue)) {
         $global:CSE216Page = [hashtable]::Synchronized(@{
             Listener = $null; Thread = $null; Key = ''; Port = 0; Url = ''; Opened = $false; LastSeen = [DateTime]::MinValue
-            Screen = $null; Question = $null; Message = ''; Mode = 'busy'; State = '{}'; Rev = 0; QuestionId = ''; Answer = $null; Draft = $null; StudentId = ''; Stop = ''; Restarting = $false; Folder = ''; StartOver = $false; CanStartOver = $false; Cleaned = $false
+            Screen = $null; Question = $null; Message = ''; Mode = 'busy'; State = '{}'; Rev = 0; QuestionId = ''; Answer = $null; Draft = $null; StudentId = ''; Stop = ''; Restarting = $false; Report = ''; Folder = ''; StartOver = $false; CanStartOver = $false; Cleaned = $false
         })
     }
     return $global:CSE216Page
@@ -46,6 +46,8 @@ $script:PageServer = {
             if ($q.UserHostName -cne "127.0.0.1:$($t.Port)") { Send-Reply $r 403 'text/plain' 'Refused'; continue }
             # The page itself holds nothing private. The key in the first address is read by the page and removed from the address bar.
             if ($q.HttpMethod -eq 'GET' -and ($path -eq '/' -or $path -match '^/start/[0-9a-f]{64}$')) { Send-Reply $r 200 'text/html' $html; continue }
+            # The student's report, opened by the page in a new tab of the same browser.
+            if ($q.HttpMethod -eq 'GET' -and $path -ceq "/report/$key" -and $t.Report) { Send-Reply $r 200 'text/html' ([IO.File]::ReadAllText($t.Report)); continue }
             if ($path -ne '/api/state' -and $path -ne '/api/answer') { Send-Reply $r 404 'text/plain' 'Not found'; continue }
             if ($q.Headers['X-CSE216-Key'] -cne $key -or ($origin -and $origin -cne $self) -or ($site -and $site -ne 'same-origin')) { Send-Reply $r 403 'text/plain' 'Refused'; continue }
             if ($path -eq '/api/state' -and $q.HttpMethod -eq 'GET') { $t.LastSeen = [DateTime]::UtcNow; Send-Reply $r 200 'application/json' $t.State; continue }
@@ -219,7 +221,7 @@ function Read-PageTyped {
     while ($true) {
         if ($Allowed.Count -gt 0) {
             $q = [ordered]@{ kind = 'choice'; label = $(if ($Page.ContainsKey('Label')) { $Page.Label } else { '' }); options = @(foreach ($w in $Allowed) {
-                @{ value = $w; label = $(if ($Page.ContainsKey($w)) { $Page[$w] } elseif ($script:PageLabels.ContainsKey($w)) { $script:PageLabels[$w] } else { $w }) } }) }
+                @{ value = $w; url = $(if ($Page.ContainsKey($w + 'Url')) { $Page[$w + 'Url'] } else { '' }); label = $(if ($Page.ContainsKey($w)) { $Page[$w] } elseif ($script:PageLabels.ContainsKey($w)) { $script:PageLabels[$w] } else { $w }) } }) }
         } else {
             $q = [ordered]@{ kind = 'text'; label = $(if ($Page.ContainsKey('Label')) { $Page.Label } else { $Prompt -replace '^Type ', 'Enter ' }) }
             foreach ($k in 'Hint', 'Pattern', 'Error', 'Long') { if ($Page.ContainsKey($k)) { $q[$k.ToLowerInvariant()] = $Page[$k] } }

@@ -32,6 +32,16 @@ Describe 'Page protection' {
         (Invoke-Page -Key ('0' * 64)).Code | Should -Be 403
         (Invoke-Page).Code | Should -Be 200
     }
+    It 'shows the report only at the address with the key, and only when there is one' {
+        $t = $global:CSE216Page; $f = Join-Path $TestDrive 'report.html'; [IO.File]::WriteAllText($f, '<p>My report</p>')
+        (Invoke-Page -Path "/report/$($t.Key)" -Key '').Code | Should -Be 404
+        $t.Report = $f
+        $r = Invoke-Page -Path "/report/$($t.Key)" -Key ''
+        $r.Code | Should -Be 200; $r.Text | Should -Be '<p>My report</p>'
+        (Invoke-Page -Path ('/report/' + '0' * 64)).Code | Should -Be 404
+        (Invoke-Page -Path '/report/').Code | Should -Be 404
+        $t.Report = ''
+    }
     It 'refuses another website, even with the key' {
         (Invoke-Page -Origin 'http://evil.example').Code | Should -Be 403
         (Invoke-Page -FetchSite 'cross-site').Code | Should -Be 403

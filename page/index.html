@@ -243,7 +243,7 @@ const onSubmit = f => e => { e.preventDefault(); f(); };
 
 function question(q) {
   const err = q.error ? el('p', {class: 'err', id: 'problem'}, q.error) : null;
-  if (q.kind === 'choice') return [q.label ? el('p', {}, q.label) : null, el('div', {class: 'btns'}, ...list(q.options).map((o, i) => el('button', {class: i ? '' : 'main', type: 'button', onclick: e => { e.currentTarget.classList.add('sent'); send(o.value); }}, o.label)))];
+  if (q.kind === 'choice') return [q.label ? el('p', {}, q.label) : null, el('div', {class: 'btns'}, ...list(q.options).map((o, i) => el('button', {class: i ? '' : 'main', type: 'button', onclick: e => { if (o.url) { window.open(o.url + key, '_blank', 'noopener'); return; } e.currentTarget.classList.add('sent'); send(o.value); }}, o.label)))];
   if (q.kind === 'text') {
     const box = q.long ? el('textarea', {id: 'in'}) : el('input', {id: 'in', type: 'text', autocomplete: 'off', inputMode: q.pattern ? 'numeric' : 'text'});
     return [err, el('form', {noValidate: true, onsubmit: onSubmit(() => {

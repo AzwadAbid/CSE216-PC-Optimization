@@ -39,14 +39,15 @@ Invoke-Step -Folder $folder -Body {
         foreach ($x in ($ml | Select-Object -Skip 1)) { Write-Host ('             ' + $x) -ForegroundColor White }
         Write-ProgressRow 6
         Write-Para 'Open report.html (double-click it in your working folder) to see every measurement and the process table you need for Q1.' 'White'
+        (Get-PageTable).Report = Join-Path $folder 'report.html'
         while (Test-PageMode) {
             $rr = @(Format-ResultRows -Diff $diff | Where-Object { $_.Length -gt 24 -and $_ -match '^(Idle RAM|Running proc|Startup apps|Boot load|Geekbench multi)' } | ForEach-Object { $x = $_.PadRight(72); , @($x.Substring(0, 24).Trim(), $x.Substring(24, 10).Trim(), $x.Substring(34, 10).Trim(), $x.Substring(44, 11).Trim(), $x.Substring(57).Trim()) })
             $blocks = @((New-PageBlock table -Title 'Your results' -Head @('Measurement', 'Before', 'After', 'Change', 'Normal range') -Rows $rr))
             if ($diff.printing.affected) { $blocks += New-PageBlock note -Text 'Printing may be affected. Start the Print Spooler service (services.msc), or use System Restore.' }
             Set-PageScreen 6 'Your results' 'read' @('A change smaller than the normal range is not a real change.', $script:NoMarksSentence, 'Open your full report. It opens in a new tab. Keep it open, because you need its process table for the questions, and come back to this tab.') $blocks
-            $a = Read-PageTyped 'Results' @('OPEN', 'NEXT') -Page @{ OPEN = 'Open my full report'; NEXT = 'Answer the questions' }
+            $a = Read-PageTyped 'Results' @('OPEN', 'NEXT') -Page @{ OPEN = 'Open my full report'; OPENUrl = '/report/'; NEXT = 'Answer the questions' }
             if ($null -eq $a) { break }
-            if ($a -eq 'OPEN') { Open-PageInBrowser ('"{0}"' -f (Join-Path $folder 'report.html')); continue }
+            if ($a -eq 'OPEN') { continue }
             $st = Join-Path $folder 'data\startup.json'; $ch = @()
             if (Test-Path $st) { $ch = @((Get-Content -Raw -Encoding UTF8 $st | ConvertFrom-Json).changed | Where-Object { $_ } | ForEach-Object { "$($_.Name): $($_.Change)" }) }
             $blocks = if ($ch.Count) { @((New-PageBlock list -Title 'Startup apps you changed' -Rows $ch)) } else { @() }
