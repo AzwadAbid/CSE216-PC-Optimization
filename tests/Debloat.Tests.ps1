@@ -188,6 +188,9 @@ Describe 'Signed-off parameter list' {
         $h = $script:params.humanList -join '|'
         foreach ($x in 'delete its saved screenshots', 'eight Windows usage-data tasks', 'feedback and maps tasks', 'Adobe Reader') { $h | Should -Match $x }
     }
+    It 'marks changes that only one Windows version has' {
+        foreach ($x in 'Microsoft Copilot', 'Windows Recall', 'Click To Do', 'AI features in Microsoft Edge') { @($script:params.humanList | Where-Object { $_ -like "*Disable*$x*" -and $_ -like 'Changes setting (Windows 11)*' }).Count | Should -BeGreaterOrEqual 1 }
+    }
     It 'params file contains no excluded item' {
         ($script:params.humanList -join ' ') | Should -Not -Match 'Spooler|Printer|Printing|Fax|Hibernat|Fast Startup|Animation|Visual effect|Restore point'
         $script:params.parameters | Should -Not -Contain '-DisableFastStartup'

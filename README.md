@@ -6,7 +6,7 @@
 
 ## 1. Requirements
 
-- **Your own Windows 10 or 11 PC with administrator rights**, or a Mac (see `MAC-SETUP.md`). If your PC fails a requirement, you need a different PC.
+- **Your own Windows 10 or 11 laptop or desktop with administrator rights.** Mac (`MAC-SETUP.md`) or Linux (`LINUX-SETUP.md`): use a Windows virtual machine. If your PC fails a requirement, you need a different PC.
 - Not in **S mode**; not a work or school managed PC. A personal laptop that is only signed in to a university Office account is fine.
 - **Smart App Control must not block the scripts.** Step 1 checks this. If it stops at "PowerShell mode", use a different PC. **Do not turn off Smart App Control or Microsoft Defender**: Smart App Control may be hard to turn back on.
 - Internet for about 1 GB of downloads, about 5 GB free disk space, and a laptop **plugged in**.
@@ -15,7 +15,7 @@
 - **Back up your coursework** (OneDrive, Google Drive or a USB drive).
 - If BitLocker or device encryption is on, step 1 asks you to save the recovery key first (account.microsoft.com/devices/recoverykey).
 - **The restore point is a safety net, not a guarantee.** System Restore occasionally fails; a missing app can be reinstalled from the Microsoft Store.
-- **Time:** about 1-1.5 hours, **up to 2.5 hours on older laptops**. You can stop and continue later. Mac: add 2-3 hours for setting up the VM.
+- **Time:** about 1-1.5 hours; allow **up to 2 hours if Windows is on a mechanical hard disk (HDD)**. You can stop and continue later. Mac or Linux: set up the virtual machine first (extra 1-3 hours).
 - **Only download from the Classroom link**, and check that the release code shown in step 1 matches Classroom. Running administrator scripts from the internet is normally unsafe; this one is reviewed.
 
 ## 2. Run it
@@ -62,7 +62,7 @@ Nothing else. Step 4 runs Win11Debloat (pinned version) with a fixed list of app
 
 ## 4. What to submit
 
-Upload the one file `<ID>_CSE216.zip` (step 9 creates it) to the Classroom assignment by **10 December 2026, 23:59**. Marking: `RUBRIC.md` (out of 10). Mac users: `MAC-SETUP.md`. Other computers and tools: `OTHER-COMPUTERS.md`. Optional tweaks: `OPTIONAL-TWEAKS.md`. Lighter browser and programs, after you upload: `LIGHTER-PC.md`. After uploading, step 9 offers cleanup (or run `.\steps\09-cleanup.ps1`).
+Upload the one file `<ID>_CSE216.zip` (step 9 creates it) to the Classroom assignment by **10 December 2026, 23:59**. Marking: `RUBRIC.md` (out of 10). Other computers and tools: `OTHER-COMPUTERS.md`. Optional tweaks: `OPTIONAL-TWEAKS.md`. Lighter browser and programs, after you upload: `LIGHTER-PC.md`. After uploading, step 9 offers cleanup (or run `.\steps\09-cleanup.ps1`).
 
 ## 5. Troubleshooting
 

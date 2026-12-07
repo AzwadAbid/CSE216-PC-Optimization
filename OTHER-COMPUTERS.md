@@ -16,7 +16,7 @@ Is it a work or school PC (managed by an organization)?
            yes -> agree first; removed apps and startup changes affect everyone who uses it.
          Is it a laptop on battery most of the day?
            yes -> never use the Ultimate Performance plan; fewer startup apps also saves battery.
-         Is it a virtual machine (for example on a Mac)?
+         Is it a virtual machine (for example on a Mac or Linux PC)?
            yes -> little to remove; expect small changes. That is a valid result.
 ```
 

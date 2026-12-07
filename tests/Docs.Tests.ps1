@@ -64,5 +64,9 @@ Describe 'All documents' {
             Where-Object { $_.Line -notmatch '\b(not|never|Not|Never|Do not)\b' }
         $hits | Should -BeNullOrEmpty
     }
+    It 'Linux setup says it was not tested, and the README names it' {
+        Get-Content (Join-Path $script:root 'LINUX-SETUP.md') -Raw | Should -Match 'not been tested on a real Linux PC'
+        Get-Content (Join-Path $script:root 'README.md') -Raw | Should -Match 'LINUX-SETUP\.md'
+    }
     It 'Mac setup says it was not tested on a real Mac' { Get-Content (Join-Path $script:root 'MAC-SETUP.md') -Raw | Should -Match 'not been tested on a real Mac' }
 }
