@@ -64,7 +64,7 @@ Describe 'Assert-Prerequisite' {
     It 'refuses debloat before benchBefore and names the next command' {
         $f = New-TestFolder; Set-StageComplete $f 'check'; Set-StageComplete $f 'restorePoint'
         { Assert-Prerequisite $f 'debloat' } | Should -Throw -ErrorId 'PrereqMissing'
-        (Get-PrereqError $f 'debloat').NextCommand | Should -Be '.\steps\02-measure.ps1 -Stage Before'
+        (Get-PrereqError $f 'debloat').NextCommand | Should -Be '.\steps\measure.ps1 -Stage Before'
     }
     It 'requires a restart between restorePoint and measureBefore' {
         $f = New-TestFolder; Set-StageComplete $f 'check'; Set-StageComplete $f 'restorePoint'

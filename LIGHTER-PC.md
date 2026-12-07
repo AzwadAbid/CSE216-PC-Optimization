@@ -32,9 +32,9 @@ Keep Adobe Reader if you fill in or sign PDF forms. Uninstall the old program on
 
 ## 3. Adobe Reader updates
 
-Step 4 removes the scheduled task that starts Adobe's updater. **If you keep Adobe Reader, open it once a month and choose Help > Check for updates**, because old versions can have security problems. Adobe may put the task back when Reader is updated.
+Step 3 removes the scheduled task that starts Adobe's updater. **If you keep Adobe Reader, open it once a month and choose Help > Check for updates**, because old versions can have security problems. Adobe may put the task back when Reader is updated.
 
-To put the task back yourself: open **Task Scheduler** as administrator > Action > **Import Task**, and choose the file in `%USERPROFILE%\CSE216\<ID>_CSE216\local-only\adobe-tasks`.
+To put the task back yourself: open **Task Scheduler** as administrator > Action > **Import Task**, and choose the file in `%USERPROFILE%\CSE216\<ID>_CSE216\local-only\adobe-tasks` (after Start over, look in `%USERPROFILE%\CSE216\old-attempts`).
 
 ## 4. Fewer interruptions
 

@@ -42,13 +42,16 @@ main{max-width:620px;margin:auto;padding:24px 20px 48px}
 .guide table{border-collapse:collapse;width:100%;margin:8px 0}
 .guide th,.guide td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--ln)}
 .guide th{white-space:nowrap}
+.guide th,.guide td:last-child{vertical-align:top}
 .guide td:last-child{text-align:right;white-space:nowrap;padding-right:0;font-variant-numeric:tabular-nums}
+.guide #g7{break-inside:auto}
+.guide dd{break-inside:avoid}
 .guide dt{font-weight:700;margin-top:11px;break-after:avoid}
 .guide dd{margin:2px 0 0}
 </style>
 <div class="guide">
 <h1>PC Optimization: instructions</h1>
-<p class="due">Due 10 December 2026, 23:59. 10 marks.</p>
+<p class="due">Due 11 December 2026, 23:59. 10 marks.</p>
 <p>You measure your PC, clean it up, and measure it again. Work on the PC and keep this guide open on your phone.</p>
 <p class="soft">Marks never depend on how much faster your PC becomes.</p>
 <table>
@@ -57,8 +60,7 @@ main{max-width:620px;margin:auto;padding:24px 20px 48px}
 <tr><th>3 Clean up</th><td>Remove extra apps</td><td>5 min</td></tr>
 <tr><th>4 Choose</th><td>Startup apps</td><td>10 min</td></tr>
 <tr><th>5 Restart</th><td>Predict, restart twice</td><td>10 min</td></tr>
-<tr><th>6 After</th><td>PC works alone</td><td>15 min</td></tr>
-<tr><th></th><td>Answer and upload</td><td>20 min</td></tr>
+<tr><th>6 After</th><td>Measure, answer, upload</td><td>35 min</td></tr>
 </table>
 <p class="soft">Times are approximate. A PC with a mechanical hard disk can take 2 hours. You can stop and continue later.</p>
 
@@ -99,6 +101,7 @@ main{max-width:620px;margin:auto;padding:24px 20px 48px}
 <ol>
 <li>Type your 7-digit student ID.</li>
 <li>Compare the release code with the one on Classroom. They must match.</li>
+<li>If the page asks, save your BitLocker recovery key first.</li>
 <li>Click <span class="b">Create the restore point</span>. It lets you undo the changes later.</li>
 <li>Close all other apps and click <span class="b">Restart the PC now</span>.</li>
 </ol>
@@ -145,18 +148,21 @@ main{max-width:620px;margin:auto;padding:24px 20px 48px}
 <ol>
 <li>Write what you think will change, and why. Use at least 30 words.</li>
 <li>Click <span class="b">Restart the PC now</span>. Log in and double-click <b>START-HERE</b>.</li>
-<li>Click <span class="b">Restart the PC now</span> once more. Log in straight away and double-click <b>START-HERE</b>.</li>
+<li>Click <span class="b">Restart the PC now</span> once more.</li>
 </ol>
 </section>
 
 <section id="g6">
 <div class="rail" aria-hidden="true"><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="n"></i></div>
 <h2>6 After</h2>
-<div class="box leave"><b>Leave the PC alone for about 15 minutes</b>It is measuring again. The page opens when it needs you.</div>
 <ol>
+<li>Log in straight away and double-click <b>START-HERE</b>.</li>
+</ol>
+<div class="box leave"><b>Leave the PC alone for about 15 minutes</b>It is measuring again. The page opens again when it needs you.</div>
+<ol start="2">
 <li>Copy the two Geekbench scores, as before.</li>
 <li>Click <span class="b">Open my full report</span> and keep it open.</li>
-<li>Answer the questions with your own numbers. You can write in English or Bangla.</li>
+<li>Answer the questions with your own numbers, in English or Bangla. The long answers need at least 30 words each.</li>
 <li>Add your ZIP to the Classroom assignment and click <b>Turn in</b>. Its name is your ID, then _CSE216.zip.</li>
 <li>Let the page remove the test tools.</li>
 </ol>
@@ -168,9 +174,10 @@ main{max-width:620px;margin:auto;padding:24px 20px 48px}
 <dt>The page closed or lost its connection</dt><dd>Double-click START-HERE. Your progress is saved.</dd>
 <dt>No page opens</dt><dd>This is normal while the PC measures. Otherwise, click the black window and press T.</dd>
 <dt>It says you must restart</dt><dd>Use Restart, not Shut down. Then log in straight away.</dd>
-<dt>It stops at "PowerShell mode"</dt><dd>Use a different PC. Do not turn off Smart App Control or Microsoft Defender.</dd>
+<dt>It says "PowerShell is in a restricted mode"</dt><dd>Use a different PC. Do not turn off Smart App Control or Microsoft Defender.</dd>
 <dt>Settings says "managed by your organization"</dt><dd>This is expected after step 3.</dd>
-<dt>You want to undo the changes</dt><dd>Open Start, type "Create a restore point", choose System Restore, then CSE216-Before-Tweaks.</dd>
+<dt>You want to start again from step 1</dt><dd>Click Start over at the top of the page. In the black window, type START OVER at a question. Your old files are kept.</dd>
+<dt>You want to undo the changes</dt><dd>Open Start, type "Create a restore point", choose System Restore, then CSE216-Before-Tweaks. Reinstall removed apps from the Microsoft Store. To do the assignment after this, use Start over.</dd>
 <dt>Anything else</dt><dd>Reply on the Classroom assignment with a photo of the screen, before the deadline.</dd>
 </dl>
 </section>

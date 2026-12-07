@@ -1,7 +1,7 @@
-# CSE 216 PC Optimization Assignment - Steps 3 and 8 (part d): Geekbench
+# CSE 216 PC Optimization Assignment - Steps 2 (Before) and 6 (After), part d: Geekbench
 # What it does: runs the Geekbench 6 CPU benchmark (BEFORE: twice, 1 minute apart; AFTER: once) and saves the
 #               public result links (browser.geekbench.com) to data\bench-before.json / bench-after.json.
-# What it changes: installs Geekbench 6 the first time (step 9 uninstalls it unless you already had it).
+# What it changes: installs Geekbench 6 the first time (removed at the end of step 6 unless you already had it).
 #                  Each run uploads its result to the public Geekbench Browser (no name attached).
 param([Parameter(Mandatory)][ValidateSet('Before', 'After')][string]$Stage, [string]$StudentId)
 $ErrorActionPreference = 'Stop'
@@ -11,21 +11,19 @@ Invoke-InWindowsPowerShell -ScriptPath $PSCommandPath -Arguments (Get-StepArgs $
 Initialize-Console
 $StudentId = Resolve-StudentId $StudentId
 $folder = Get-WorkingFolder $StudentId
-$stepNo = if ($Stage -eq 'Before') { 3 } else { 8 }
+$stepNo = if ($Stage -eq 'Before') { 2 } else { 6 }
 $key = 'bench' + $Stage
 $runs = Get-BenchRunCount $Stage
-$next = if ($Stage -eq 'Before') { '.\steps\04-debloat.ps1' } else { '.\steps\08-report.ps1' }
 
 Invoke-Step -Folder $folder -Body {
     $state = Get-AssignmentState $folder
     if ($state['stages'].Contains($key) -and -not $state['stages'][$key]['data']['linkMissing']) {
         Write-HeaderCard -Step $stepNo -StudentId $StudentId
         Write-Stamp -Kind OK -Text 'Geekbench for this stage is already done.'
-        Write-NextCommand $next
         return
     }
     Assert-Prerequisite $folder $key
-    Write-HeaderCard -Step $stepNo -StudentId $StudentId -ExtraRows @((Format-CardRow 'STATUS' 'Installs Geekbench 6 (removed again in step 9)'))
+    Write-HeaderCard -Step $stepNo -StudentId $StudentId -ExtraRows @((Format-CardRow 'STATUS' 'Installs Geekbench 6 (removed at the end of step 6)'))
     $what = if ($runs -gt 1) { 'd. Geekbench, 2 runs with a 1-minute cool-down. Each run' } else { 'd. Geekbench, 1 run. It' }
     Write-Para "$what takes a few minutes and needs the internet. Please leave the PC alone." 'White'
     Write-Host ''
@@ -44,9 +42,5 @@ Invoke-Step -Folder $folder -Body {
         if ($c -eq 'CONTINUE') { break }
     }
     Write-ProgressRow $stepNo
-    if ($Stage -eq 'Before') {
-        Write-NextCommand $next 'Measure before is complete.'
-    } else {
-        Write-NextCommand $next 'Measure after is complete.'
-    }
+    Write-Para ('The {0} measurements are complete.' -f $Stage.ToUpperInvariant()) 'White'
 }

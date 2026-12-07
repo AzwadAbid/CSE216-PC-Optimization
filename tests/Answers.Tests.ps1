@@ -52,7 +52,7 @@ Describe 'Answer templates' {
         $body = "### STARTUP ###`n$(Get-Words 10)`n### OPTIONAL ###`nnone`n### SHARED-PC ###`nno`n### Q1 ###`n$(Get-Words 41)`n### Q2 ###`n$(Get-Words 41)`n"
         [IO.File]::WriteAllText($p, $body, (New-Object Text.UTF8Encoding $false))
         $r = Read-AnswerFile -Path $p -MinWords (Get-ReflectionMinWords)
-        ($r.Problems -join ' ') | Should -Match 'STARTUP.*10 words.*40'
+        ($r.Problems -join ' ') | Should -Match 'STARTUP.*10 words.*30'
     }
     It 'reads UTF-8 without BOM incl. Bangla' {
         $p = Join-Path $TestDrive 'bn.txt'

@@ -1,4 +1,4 @@
-# lib/Report.ps1 - diff, report.html, privacy-trimmed ZIP and cleanup (spec 4.8, step 9).
+# lib/Report.ps1 - diff, report.html, privacy-trimmed ZIP and cleanup (step 6).
 # Changes: writes report.html, data\diff.json and <id>_CSE216.zip in the working folder.
 #          Cleanup uninstalls Geekbench (only if the script installed it), deletes the tools folder
 #          and puts the restore-point limit back.
@@ -137,6 +137,10 @@ function ConvertTo-ReportHtml {
     [void]$sb.Append('<p class="marks">' + (ConvertTo-HtmlText $script:NoMarksSentence) + '</p>')
     [void]$sb.Append('<h1>CSE 216 PC Optimization Assignment - report for ID ' + $id + '</h1>')
     [void]$sb.Append('<p>Release ' + (ConvertTo-HtmlText $State['release']) + '. Boot-load numbers are from a single boot each and are indicative only.</p>')
+    $chk = if ($State['stages'].Contains('check')) { $State['stages']['check']['data'] } else { $null }
+    if ($chk -and $chk.Contains('attempt') -and [int]$chk['attempt'] -gt 1) {
+        [void]$sb.Append('<p>Attempt ' + [int]$chk['attempt'] + '.' + $(if ($chk['cleanedBefore']) { ' The clean-up already ran on this PC in an earlier attempt. Unless System Restore was used after it, small changes are expected.' }) + '</p>')
+    }
     if ($rp -and $rp['exception']) { [void]$sb.Append('<div class="banner">Restore point exception: instructor review. No restore point was created; see restore-point-exception.txt.</div>') }
     if ($Diff.printing -and $Diff.printing.affected) { [void]$sb.Append('<div class="banner">Printing may be affected: the Print Spooler stopped or a printer disappeared. Fix: start the Print Spooler service (services.msc), or use System Restore.</div>') }
     $f = $Diff.flags
@@ -191,8 +195,8 @@ function ConvertTo-ReportHtml {
     [void]$sb.Append('</table>')
     [void]$sb.Append('<h2>What changed</h2><table><tr><th>Item</th><th>Change</th></tr>')
     foreach ($c in @($Diff.startup.changed)) { [void]$sb.Append('<tr><td>Startup app: ' + (ConvertTo-HtmlText $c.Name) + '</td><td>' + (ConvertTo-HtmlText $c.Change) + '</td></tr>') }
-    foreach ($r in @($Diff.appsRemoved)) { [void]$sb.Append('<tr><td>App: ' + (ConvertTo-HtmlText $r) + '</td><td>removed by debloat</td></tr>') }
-    [void]$sb.Append('</table><p>Startup apps enabled: ' + (ConvertTo-HtmlText $Diff.startup.enabledBefore) + ' before, ' + (ConvertTo-HtmlText $Diff.startup.enabledAfter) + ' after. Apps removed by debloat: ' + @($Diff.appsRemoved).Count + '.</p>')
+    foreach ($r in @($Diff.appsRemoved)) { [void]$sb.Append('<tr><td>App: ' + (ConvertTo-HtmlText $r) + '</td><td>removed by the clean-up</td></tr>') }
+    [void]$sb.Append('</table><p>Startup apps enabled: ' + (ConvertTo-HtmlText $Diff.startup.enabledBefore) + ' before, ' + (ConvertTo-HtmlText $Diff.startup.enabledAfter) + ' after. App packages removed by the clean-up: ' + @($Diff.appsRemoved).Count + '.</p>')
     [void]$sb.Append('<h2>Optional tweaks (detected state)</h2><table><tr><th>Setting</th><th>Before</th><th>After</th></tr>')
     foreach ($k in 'AnimationsOn', 'TransparencyOn', 'SearchIndexing', 'SysMain', 'UpdatePaused', 'UltimatePlan') {
         [void]$sb.Append('<tr><td>' + $k + '</td><td>' + (ConvertTo-HtmlText (Get-Prop $Diff.optional.before $k)) + '</td><td>' + (ConvertTo-HtmlText (Get-Prop $Diff.optional.after $k)) + '</td></tr>')
@@ -203,7 +207,7 @@ function ConvertTo-ReportHtml {
 }
 
 function Format-ResultRows {
-    # Rows for the step 9 results card (inside the 72-char card). '---' = rule between sections.
+    # Rows for the step 6 results card (inside the 72-char card). '---' = rule between sections.
     param([Parameter(Mandatory)]$Diff)
     $pm = [string][char]0x00B1
     $rows = @('---', ('{0,-24}{1,10}{2,10}{3,11}  {4,-13}' -f 'MEASUREMENT', 'BEFORE', 'AFTER', 'CHANGE', 'NORMAL RANGE'))

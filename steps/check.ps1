@@ -1,4 +1,4 @@
-# CSE 216 PC Optimization Assignment - Step 1: Checks
+# CSE 216 PC Optimization Assignment - Step 1 (Check): this PC and the downloads
 # What it does: checks that this PC can do the assignment safely, then downloads the two pinned
 #               tools (Win11Debloat and Geekbench 6) and checks their SHA-256 hashes.
 # What it changes: creates C:\ProgramData\CSE216\tools (downloads) and your working folder
@@ -40,7 +40,7 @@ Invoke-Step -Folder $folder -Body {
     if ($stop) {
         (Get-PageTable).Stop = 'This PC is not ready yet. Nothing was changed. Fix the items marked Stop, then try again.'
         Write-Host ''
-        Write-Para 'Nothing was changed. Fix the items marked STOP, then run the same command again.' 'White'
+        Write-Para 'Nothing was changed. Fix the items marked STOP, then double-click START-HERE again.' 'White'
         Write-StepLog $folder 'check stopped'
         exit 1
     }
@@ -60,7 +60,8 @@ Invoke-Step -Folder $folder -Body {
         default { Write-Stamp -Kind OK -Text 'Drive encryption is off' }
     }
 
-    $preinstalled = Test-GeekbenchInstalled
+    $prev = Get-PreviousAttempt
+    $preinstalled = if ($prev -and $null -ne $prev['geekbenchPreinstalled']) { $prev['geekbenchPreinstalled'] } else { Test-GeekbenchInstalled }
     Write-Host '  ....     Downloading and checking tools (this can take a few minutes)' -ForegroundColor DarkGray
     Set-PageBusy 'Downloading and checking the tools. This can take a few minutes.'
     $null = Save-PinnedTool -Name Win11Debloat
@@ -75,9 +76,11 @@ Invoke-Step -Folder $folder -Body {
         release               = $rel.Tag
         releaseCommit         = $rel.Commit
         languageMode          = (Get-LanguageMode)
+        attempt               = $(if ($prev) { [int]$prev['attempts'] + 1 } else { 1 })
+        cleanedBefore         = [bool]($prev -and $prev['cleaned'])
     }
     Write-StepLog $folder 'check complete'
     Set-PageScreen 1 'Your PC is ready' 'change' @('Compare the release code with the one on Classroom. They must match.', 'Next, Windows saves a restore point, so you can undo the changes later. This turns on System Protection. Then the PC restarts.') $checkBlocks
     Write-ProgressRow 1
-    Write-NextCommand '.\steps\01-restore-point.ps1' 'Step 1 is complete. Step 2 creates a restore point and then restarts the PC. Save your work and close other apps first.'
+    Write-Para 'Next, Windows saves a restore point. Then the PC restarts. Save your work and close other apps first.' 'White'
 }

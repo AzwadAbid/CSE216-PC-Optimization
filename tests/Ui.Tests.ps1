@@ -5,11 +5,11 @@ BeforeAll {
 Describe 'Format-HeaderCard' {
     It 'header row 1 matches the approved layout' {
         $l = Format-HeaderCard -Step 3 -StudentId '2210345'
-        ($l[1] -replace '^\W+', '') | Should -Match '^CSE 216   \|   PC OPTIMIZATION ASSIGNMENT   \|   ID 2210345\s+STEP 3 OF 9'
-        $l | Where-Object { $_ -match 'NOW\s+Step 3: Measure before' } | Should -Not -BeNullOrEmpty
+        ($l[1] -replace '^\W+', '') | Should -Match '^CSE 216   \|   PC OPTIMIZATION ASSIGNMENT   \|   ID 2210345\s+STEP 3 OF 6'
+        $l | Where-Object { $_ -match 'NOW\s+Step 3: Clean up' } | Should -Not -BeNullOrEmpty
     }
     It 'every line is exactly 76 columns' {
-        Format-HeaderCard 9 '2210345' -ExtraRows @((Format-CardRow 'PC' 'Laptop')) | ForEach-Object { $_.Length | Should -Be 76 }
+        Format-HeaderCard 6 '2210345' -ExtraRows @((Format-CardRow 'PC' 'Laptop')) | ForEach-Object { $_.Length | Should -Be 76 }
     }
     It 'uses box-drawing corners' {
         $l = Format-HeaderCard 1 '2210345'
@@ -21,17 +21,17 @@ Describe 'Format-HeaderCard' {
         $l | Where-Object { $_ -match 'RELEASE\s+v2026-autumn' } | Should -Not -BeNullOrEmpty
     }
     It 'step names are the exact list' {
-        $StepNames | Should -Be @('Checks', 'Restore point', 'Measure before', 'Debloat', 'Startup apps', 'Optional tweaks', 'Prediction', 'Measure after', 'Report and submit')
+        $StepNames | Should -Be @('Check', 'Before', 'Clean up', 'Choose', 'Restart', 'After')
     }
 }
 
 Describe 'Format-ProgressRow' {
-    It 'progress row for step 3' { Format-ProgressRow 3 | Should -Match 'Step 3 of 9 in progress .* Next: Debloat' }
-    It 'step 9 points to Classroom' { Format-ProgressRow 9 | Should -Match 'Next: upload to Classroom' }
-    It 'has 3 filled and 6 empty squares' {
+    It 'progress row for step 3' { Format-ProgressRow 3 | Should -Match 'Step 3 of 6 in progress .* Next: Choose' }
+    It 'step 6 points to Classroom' { Format-ProgressRow 6 | Should -Match 'Next: upload to Classroom' }
+    It 'has 3 filled and 3 empty squares' {
         $r = Format-ProgressRow 3
         ([regex]::Matches($r, [string][char]0x25A0)).Count | Should -Be 3
-        ([regex]::Matches($r, [string][char]0x25A1)).Count | Should -Be 6
+        ([regex]::Matches($r, [string][char]0x25A1)).Count | Should -Be 3
     }
 }
 

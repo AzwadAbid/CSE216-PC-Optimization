@@ -1,6 +1,6 @@
 @echo off
 rem CSE 216 PC Optimization Assignment - double-click to start or continue.
-rem Runs the one command from the README. The script policy is bypassed for this one window only; nothing permanent.
+rem Runs Run-Assignment.ps1. The script policy is bypassed for this one window only; nothing permanent.
 if exist "%~dp0Run-Assignment.ps1" goto run
 echo.
 echo   [STOP]   The other assignment files are missing.

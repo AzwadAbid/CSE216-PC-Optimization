@@ -28,14 +28,11 @@ Describe 'README' {
         $r = Get-Content (Join-Path $script:root 'README.md') -Raw
         'System Protection', 'restore-point storage', 'throttle', 'Restarts the PC', 'Geekbench' | ForEach-Object { $r | Should -Match $_ }
     }
-    It 'has Path A and every Path B line from the spec' {
-        $r = Get-Content (Join-Path $script:root 'README.md') -Raw
-        $r | Should -Match ([regex]::Escape('powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Run-Assignment.ps1'))
-        foreach ($l in '.\steps\00-check.ps1', '.\steps\01-restore-point.ps1', '.\steps\02-measure.ps1 -Stage Before', '.\steps\03-benchmark.ps1 -Stage Before', '.\steps\04-debloat.ps1', '.\steps\05-startup.ps1', '.\steps\06-optional.ps1', '.\steps\07-predict.ps1', '.\steps\02-measure.ps1 -Stage After', '.\steps\03-benchmark.ps1 -Stage After', '.\steps\08-report.ps1') {
-            $r | Should -Match ([regex]::Escape($l))
-        }
+    It 'names START-HERE as the only way to start' {
+        $t = Get-Content (Join-Path $script:root 'README.md') -Raw
+        $t | Should -Match 'START-HERE'
+        $t | Should -Not -Match 'Path [AB]|\.\\steps\\'
     }
-    It 'the diagram image exists' { Test-Path (Join-Path $script:root 'docs\README-diagram.png') | Should -BeTrue }
 }
 
 Describe 'RUBRIC' {

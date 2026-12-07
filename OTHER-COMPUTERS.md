@@ -30,7 +30,7 @@ Is it a work or school PC (managed by an organization)?
 |---|---|---|
 | Sysinternals **Autoruns** (Microsoft) | Shows every program that starts automatically | Read-only use is safe; unticking entries you do not understand can break drivers |
 | Sysinternals **Process Explorer** (Microsoft) | A detailed Task Manager | Good for exploring what a process is |
-| **Win11Debloat** | The tool step 4 uses (pinned version, reviewed settings only) | Its other options were not reviewed for this course |
+| **Win11Debloat** | The tool step 3 uses (pinned version, reviewed settings only) | Its other options were not reviewed for this course |
 | **Winhance** | Debloat and settings tool with a graphical interface | Review every switch before applying |
 | **Optimizer** (hellzerg) | Settings and debloat tool | Some options disable security features; avoid those |
 | **O&O ShutUp10++** | Privacy settings tool | Use only its "recommended" settings; it cannot be version-pinned |

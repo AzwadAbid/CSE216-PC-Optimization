@@ -17,7 +17,7 @@ function Get-PageTable {
     if (-not (Get-Variable -Name CSE216Page -Scope Global -ErrorAction SilentlyContinue)) {
         $global:CSE216Page = [hashtable]::Synchronized(@{
             Listener = $null; Thread = $null; Key = ''; Port = 0; Url = ''; Opened = $false; LastSeen = [DateTime]::MinValue
-            Screen = $null; Question = $null; Message = ''; Mode = 'busy'; State = '{}'; Rev = 0; QuestionId = ''; Answer = $null; Draft = $null; StudentId = ''; Stop = ''; Restarting = $false
+            Screen = $null; Question = $null; Message = ''; Mode = 'busy'; State = '{}'; Rev = 0; QuestionId = ''; Answer = $null; Draft = $null; StudentId = ''; Stop = ''; Restarting = $false; Folder = ''; StartOver = $false; CanStartOver = $false; Cleaned = $false
         })
     }
     return $global:CSE216Page
@@ -56,6 +56,7 @@ $script:PageServer = {
             $m = $null; try { $m = $sr.ReadToEnd() | ConvertFrom-Json } catch { }
             if (-not $m -or -not $m.PSObject.Properties['id'] -or -not $m.PSObject.Properties['value'] -or $m.value -isnot [string]) { Send-Reply $r 400 'text/plain' 'Bad request'; continue }
             if (-not $t.QuestionId -or $m.id -cne $t.QuestionId) { Send-Reply $r 409 'text/plain' 'This question was already answered'; continue }
+            if ($m.PSObject.Properties['startOver'] -and $m.startOver -eq $true) { if ($t.CanStartOver) { $t.StartOver = $true; Send-Reply $r 200 'application/json' '{"ok":true}' } else { Send-Reply $r 400 'text/plain' 'Bad request' }; continue }
             if ($m.PSObject.Properties['draft'] -and $m.draft) { $t.Draft = $m.value } else { $t.Answer = $m.value }
             Send-Reply $r 200 'application/json' '{"ok":true}'
         } catch { try { Send-Reply $r 500 'text/plain' 'Error' } catch { } }
@@ -104,7 +105,7 @@ function Update-PageState {
     param([string]$Mode, [string]$Message = '', [switch]$SameRev)
     $t = Get-PageTable
     $t.Mode = $Mode; $t.Message = $Message; if (-not $SameRev) { $t.Rev++ }
-    $t.State = [ordered]@{ rev = $t.Rev; mode = $Mode; message = $Message; studentId = $t.StudentId; screen = $t.Screen; question = $t.Question } | ConvertTo-Json -Depth 8 -Compress
+    $t.State = [ordered]@{ rev = $t.Rev; mode = $Mode; message = $Message; studentId = $t.StudentId; startOver = $(if ($t.Question -and $t.CanStartOver) { if ($t.Cleaned) { 'cleaned' } else { 'yes' } } else { '' }); screen = $t.Screen; question = $t.Question } | ConvertTo-Json -Depth 8 -Compress
 }
 
 function Set-PageScreen {
@@ -112,7 +113,7 @@ function Set-PageScreen {
     param([int]$Number, [string]$Title, [ValidateSet('read', 'change', 'choose')][string]$Kind = 'read', [string[]]$Text = @(), [object[]]$Blocks = @())
     if (-not (Test-PageMode)) { return }
     $t = Get-PageTable
-    $t.Screen = [ordered]@{ number = $Number; title = $Title; kind = $Kind; text = @($Text); blocks = @($Blocks) }
+    $t.Screen = [ordered]@{ number = $Number; title = $Title; kind = $Kind; text = @($Text | Where-Object { $_ }); blocks = @($Blocks) }
     $t.Question = $null
     Update-PageState 'busy' 'One moment.'
 }
@@ -171,6 +172,8 @@ function Request-PageAnswer {
     }
     $id = [guid]::NewGuid().ToString('N')
     $Question['id'] = $id
+    $so = if (Get-Command Get-StartOverInfo -ErrorAction SilentlyContinue) { Get-StartOverInfo } else { $null }
+    $t.StartOver = $false; $t.CanStartOver = [bool]($so -and $so.Can); $t.Cleaned = [bool]($so -and $so.Cleaned)
     $t.Answer = $null; $t.Draft = $null; $t.Question = $Question
     Update-PageState 'ask'
     $t.QuestionId = $id
@@ -194,10 +197,12 @@ function Request-PageAnswer {
             Open-PageInBrowser $t.Url
         }
         if ($OnDraft -and $null -ne $t.Draft) { & $OnDraft }
+        if ($t.StartOver) { $t.StartOver = $false; $t.QuestionId = ''; $t.Question = $null; $t.Screen = $null; Update-PageState 'busy' 'Starting over.'; throw (New-StartOverError) }
         if ($null -ne $t.Answer) { $a = [string]$t.Answer; break }
         if (Test-TextKey) {
             $env:CSE216_PAGE = '0'
             Close-Page 'You chose to continue in the black window. You can close this page.'
+            if ($t.CanStartOver) { Write-Host '  To start again from step 1, type START OVER where this window asks you to type an answer.' -ForegroundColor Gray }
             return $null
         }
         if (-not (Test-PageRunning)) { $env:CSE216_PAGE = '0'; Stop-Page; Write-Host '  The page stopped. Continue in this window.' -ForegroundColor Yellow; return $null }
@@ -224,7 +229,7 @@ function Read-PageTyped {
         $a = $a.Trim()
         if ($Allowed.Count -eq 0) { return ($a -replace '[\x00-\x1f]+', ' ') }
         if ($Allowed -ccontains $a) {
-            if ($a -eq 'RESTART') { (Get-PageTable).Restarting = $true; Close-Page 'The PC is restarting. After you log in, double-click START-HERE, choose Yes, and leave the PC alone. This page opens again when it needs you.' }
+            if ($a -eq 'RESTART') { (Get-PageTable).Restarting = $true; Close-Page 'The PC is restarting. Log in straight away, double-click START-HERE and choose Yes. Do not open anything else. This page opens again when it needs you.' }
             return $a
         }
     }

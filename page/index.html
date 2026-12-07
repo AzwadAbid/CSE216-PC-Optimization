@@ -28,7 +28,7 @@ header{padding-top:20px}
 #steps.empty li::after{transform:scaleX(0);transition:none}
 .busy #steps .now::after{background:linear-gradient(90deg,var(--ac) 35%,var(--run) 50%,var(--ac) 65%) 100% 0/300% 100%;animation:run 1.8s linear infinite}
 @keyframes run{to{background-position:0 0}}
-#help{min-height:0;padding:5px 14px;font-size:16px;border-width:1px}
+#help,#over{min-height:0;padding:5px 14px;font-size:16px;border-width:1px}
 .right{display:flex;align-items:center;gap:16px}
 main{padding-block:32px 64px}
 h1{font-size:32px;line-height:1.2;margin:0 0 10px;text-wrap:balance}
@@ -57,6 +57,9 @@ button:hover:enabled{box-shadow:0 2px 8px rgb(11 50 95/.22)}
 button:active:enabled{box-shadow:none;opacity:.85}
 button.main{background:var(--ac);color:var(--on)}
 button:disabled{opacity:.6;cursor:default}
+#over{border-color:transparent;background:none;font-weight:400;color:var(--mu);text-decoration:underline;text-underline-offset:3px;padding-inline:4px}
+dialog{max-width:540px;border:0;border-radius:10px;padding:24px 28px;background:var(--pn);color:var(--fg);box-shadow:0 12px 40px rgb(8 24 44/.4)}
+dialog::backdrop{background:rgb(8 24 44/.55)}
 button.sent:disabled{opacity:.8}
 :focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 label,legend{font-weight:600;display:block;max-width:66ch}
@@ -114,7 +117,7 @@ a{color:var(--ac)}
 </head>
 <body>
 <header>
-<div class="top"><b>CSE 216 PC Optimization</b><span class="right"><span id="sid"></span><button id="help" type="button" aria-expanded="false" aria-controls="guide">Instructions</button></span></div>
+<div class="top"><b>CSE 216 PC Optimization</b><span class="right"><span id="sid"></span><button id="over" type="button" hidden>Start over</button><button id="help" type="button" aria-expanded="false" aria-controls="guide">Instructions</button></span></div>
 <ol id="steps" aria-label="Progress"></ol>
 </header>
 <main>
@@ -125,6 +128,10 @@ a{color:var(--ac)}
 <aside id="guide" aria-label="Instructions" tabindex="-1" hidden><div class="shut"><button type="button" id="shut">Close</button></div>
 <!--INSTRUCTIONS-->
 </aside>
+<dialog id="again" aria-labelledby="againh"><h2 id="againh">Start over from step 1?</h2>
+<p>You do all six steps again, with three restarts. Your measurements and answers move to a folder named old-attempts. They are not deleted.</p>
+<p id="cleaned">Unless you undid the changes with System Restore, Windows stays cleaned up and your new measurements will show little change. This does not affect your marks. To undo the changes first, see the end of the Instructions.</p>
+<div class="btns"><button type="button" id="keep" class="main">Keep my progress</button><button type="button" id="yes">Start over</button></div></dialog>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -189,7 +196,10 @@ function here() { document.querySelectorAll('#guide section').forEach(s => s.cla
 $('help').hidden = !$('g1');
 $('help').addEventListener('click', () => guide($('guide').hidden));
 $('shut').addEventListener('click', () => guide(false));
-addEventListener('keydown', e => { if (e.key === 'Escape') guide(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('again').open) guide(false); });
+$('over').addEventListener('click', () => { $('cleaned').hidden = last.startOver !== 'cleaned'; $('again').showModal(); $('keep').focus(); });
+$('keep').addEventListener('click', () => $('again').close());
+$('yes').addEventListener('click', () => { $('again').close(); send('', false, true); });
 
 $('bars').append(...bars(6));
 $('steps').append(...STEPS.map((t, i) => { const l = el('li', {}, (i + 1) + ' ' + t); l.style.setProperty('--i', i); return l; }));
@@ -207,12 +217,12 @@ function block(b) {
   return null;
 }
 
-async function send(value, draft) {
+async function send(value, draft, startOver) {
   const q = last && last.question;
   if (!q || (sending && !draft)) return;
   if (!draft) { sending = true; noDraft(); document.querySelectorAll('#ask button').forEach(b => b.disabled = true); }
   try {
-    const r = await fetch('/api/answer', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSE216-Key': key}, keepalive: !!draft, body: JSON.stringify({id: q.id, value, draft: !!draft})});
+    const r = await fetch('/api/answer', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSE216-Key': key}, keepalive: !!draft, body: JSON.stringify({id: q.id, value, draft: !!draft, startOver: !!startOver})});
     if (!r.ok && r.status !== 409) throw new Error(r.status);
   } catch {
     if (!draft) { sending = false; document.querySelectorAll('#ask button').forEach(b => { b.disabled = false; b.classList.remove('sent'); }); problem('Your answer was not sent. Check that the black window is still open, then try again.'); }
@@ -282,6 +292,7 @@ function question(q) {
 function render(s) {
   const sc = s.screen || {number: 1, title: 'CSE 216 PC Optimization', kind: 'read', text: [], blocks: []};
   $('sid').textContent = s.studentId ? 'ID ' + s.studentId : '';
+  $('over').hidden = !s.startOver; if (!s.startOver && $('again').open) $('again').close();
   const done = s.mode === 'done', back = last && last.screen && sc.number < last.screen.number;
   $('steps').style.setProperty('--lag', !last || done ? '90ms' : '0ms');   // the first and the last time, the steps fill one after another
   if (done && !still.matches) { $('steps').classList.add('empty'); void $('steps').offsetWidth; }   // at the end, all six fill again in green

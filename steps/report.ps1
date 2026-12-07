@@ -1,6 +1,6 @@
-# CSE 216 PC Optimization Assignment - Step 9: Report and submit
-# What it does: compares BEFORE and AFTER, writes report.html, opens reflection.txt in Notepad,
-#               checks it, then packs <ID>_CSE216.zip for Google Classroom.
+# CSE 216 PC Optimization Assignment - Step 6 (After): report, questions and ZIP
+# What it does: compares BEFORE and AFTER, writes report.html, asks the questions
+#               (reflection.txt), then packs <ID>_CSE216.zip for Google Classroom.
 # What it changes: writes report.html, data\diff.json, reflection.txt and the ZIP in your working folder.
 #                  Nothing on your PC is changed.
 param([string]$StudentId)
@@ -14,18 +14,17 @@ $folder = Get-WorkingFolder $StudentId
 Invoke-Step -Folder $folder -Body {
     $zipName = '{0}_CSE216.zip' -f $StudentId
     if (Test-StageDone $folder 'report') {
-        Write-HeaderCard -Step 9 -StudentId $StudentId
+        Write-HeaderCard -Step 6 -StudentId $StudentId
         Write-Stamp -Kind OK -Text ('Your ZIP is ready: ' + $zipName)
         Write-Para ('Upload %USERPROFILE%\CSE216\{0}_CSE216\{1} to the Classroom assignment.' -f $StudentId, $zipName) 'White'
-        if (-not (Test-StageDone $folder 'cleanup')) { Write-NextCommand '.\steps\09-cleanup.ps1' 'To remove Geekbench and the downloaded tools:' }
         return
     }
     Assert-Prerequisite $folder 'report'
-    Write-ReadOnlyBanner 'STEP 9'
+    Write-ReadOnlyBanner 'REPORT'
     $show = {
         param($diff)
         Initialize-Console
-        Write-HeaderCard -Step 9 -StudentId $StudentId -ExtraRows (Format-ResultRows -Diff $diff)
+        Write-HeaderCard -Step 6 -StudentId $StudentId -ExtraRows (Format-ResultRows -Diff $diff)
         $s = Get-AssignmentState -Folder $folder
         $links = @($diff.geekbench.before.links).Count + @($diff.geekbench.after.links).Count
         $rp = if ($s['stages']['restorePoint']['data']['exception']) { 'Restore point exception' } else { 'Restore point' }
@@ -38,7 +37,7 @@ Invoke-Step -Folder $folder -Body {
         $ml = Split-Words $script:NoMarksSentence 61
         Write-Host $ml[0] -ForegroundColor White
         foreach ($x in ($ml | Select-Object -Skip 1)) { Write-Host ('             ' + $x) -ForegroundColor White }
-        Write-ProgressRow 9
+        Write-ProgressRow 6
         Write-Para 'Open report.html (double-click it in your working folder) to see every measurement and the process table you need for Q1.' 'White'
         while (Test-PageMode) {
             $rr = @(Format-ResultRows -Diff $diff | Where-Object { $_.Length -gt 24 -and $_ -match '^(Idle RAM|Running proc|Startup apps|Boot load|Geekbench multi)' } | ForEach-Object { $x = $_.PadRight(72); , @($x.Substring(0, 24).Trim(), $x.Substring(24, 10).Trim(), $x.Substring(34, 10).Trim(), $x.Substring(44, 11).Trim(), $x.Substring(57).Trim()) })
@@ -54,7 +53,7 @@ Invoke-Step -Folder $folder -Body {
             Set-PageScreen 6 'Answer the questions' 'choose' @('Use your own numbers from the report. You can write in English or Bangla. Your text is saved while you type.') $blocks
             return
         }
-        Wait-Enter 'Press Enter to open your reflection in Notepad.'
+        Wait-Enter 'Press Enter to open the questions in Notepad.'
     }
     $res = Invoke-ReportStep -Folder $folder -StudentId $StudentId -BeforeReflection $show
     Write-StepLog $folder 'report complete'
@@ -74,6 +73,6 @@ Invoke-Step -Folder $folder -Body {
         Write-StepLog $folder 'cleanup complete'
         Write-Para 'Keep the restore point. If anything is wrong later, use System Restore and choose CSE216-Before-Tweaks.' 'Gray'
     } else {
-        Write-NextCommand '.\steps\09-cleanup.ps1' 'Run cleanup any time after you upload:'
+        Write-Para 'To remove them later, double-click START-HERE.' 'White'
     }
 }

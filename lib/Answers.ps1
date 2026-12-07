@@ -5,22 +5,22 @@ Set-StrictMode -Version 2.0
 
 $script:PredictionQ = @(
     'Which headline metric will change most? Will Geekbench multi-core change by more than the gap',
-    'between your two BEFORE runs? Why? (at least 30 words; aim for 60-100)'
+    'between your two BEFORE runs? Why? (at least 30 words)'
 )
 $script:ReflectionParts = [ordered]@{
-    'STARTUP'   = @('For each startup app you disabled or deliberately kept, one line why (or why you disabled nothing).')
+    'STARTUP'   = @('For each startup app you disabled or deliberately kept, one line why (or why you disabled nothing). (at least 30 words)')
     'OPTIONAL'  = @('Optional tweaks applied: one line why each, or "none".')
     'SHARED-PC' = @('Shared PC? yes/no, and with whom.')
     'Q1'        = @('Q1. Using the process table in your report, which processes that disappeared account for the',
-        'biggest RAM/CPU savings, and where did they come from (debloat, your startup choices, optional tweaks)?',
+        'biggest RAM/CPU savings, and where did they come from (the clean-up, your startup choices, optional tweaks, or Windows itself)?',
         'Was your Geekbench change bigger than the gap between your two BEFORE runs, and so a real change?',
-        'If your data showed little change, explain why. (100-150 words)')
+        'If your data showed little change, explain why. (at least 30 words)')
     'Q2'        = @('Q2. Pick a computer different from yours (e.g. 4 GB Windows 10 laptop, gaming desktop).',
-        'What would you apply, what would you skip, and why? (60-100 words)')
+        'What would you apply, what would you skip, and why? (at least 30 words)')
 }
 
 function Get-PredictionMinWords { return [ordered]@{ PREDICTION = 30 } }
-function Get-ReflectionMinWords { return [ordered]@{ STARTUP = 40; OPTIONAL = 1; 'SHARED-PC' = 1; Q1 = 40; Q2 = 40 } }
+function Get-ReflectionMinWords { return [ordered]@{ STARTUP = 30; OPTIONAL = 1; 'SHARED-PC' = 1; Q1 = 30; Q2 = 30 } }
 
 function New-AnswerTemplate {
     param([Parameter(Mandatory, Position = 0)][ValidateSet('Prediction', 'Reflection')][string]$Kind, [Parameter(Mandatory, Position = 1)][string]$Path)
@@ -28,7 +28,7 @@ function New-AnswerTemplate {
     $head = @(
         '# CSE 216 PC Optimization Assignment - write your answers in English or Bangla.',
         '# Do not change or delete the lines that start with ###. Lines starting with # are ignored.',
-        '# Write under each question, then SAVE this file (Ctrl+S) and go back to PowerShell.', '')
+        '# Write under each question, then SAVE this file (Ctrl+S) and go back to the black window.', '')
     $lines = @() + $head
     if ($Kind -eq 'Prediction') {
         $lines += '### PREDICTION ###'

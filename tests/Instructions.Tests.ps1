@@ -13,8 +13,8 @@ Describe 'Instructions' {
         foreach ($x in $b) { $code.Contains("'$x'") | Should -BeTrue -Because "'$x' is in the instructions" }
     }
     It 'has the same deadline as the README and loads nothing from the internet' {
-        $script:guide | Should -Match '10 December 2026, 23:59'
-        Get-Content -Raw "$script:root\README.md" | Should -Match '10 December 2026, 23:59'
+        $script:guide | Should -Match '11 December 2026, 23:59'
+        Get-Content -Raw "$script:root\README.md" | Should -Match '11 December 2026, 23:59'
         $script:guide | Should -Not -Match '(src|href)\s*=|@import|url\(|<script'
     }
     It 'is a small PDF with phone-sized pages' {

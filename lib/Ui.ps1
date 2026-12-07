@@ -11,7 +11,7 @@ $script:G = @{
     Block = [string][char]0x2588; Shade = [string][char]0x2591
     Dot = [string][char]0x00B7
 }
-$StepNames = @('Checks', 'Restore point', 'Measure before', 'Debloat', 'Startup apps', 'Optional tweaks', 'Prediction', 'Measure after', 'Report and submit')
+$StepNames = @('Check', 'Before', 'Clean up', 'Choose', 'Restart', 'After')   # the same six steps as the page (page/index.html) and the instructions
 $script:CardInner = 72   # text width inside "| " ... " |"; full line = 76
 
 function Initialize-Console {
@@ -65,12 +65,12 @@ function Format-CardRow {
 
 function Format-HeaderCard {
     param(
-        [Parameter(Mandatory, Position = 0)][ValidateRange(1, 9)][int]$Step,
+        [Parameter(Mandatory, Position = 0)][ValidateRange(1, 6)][int]$Step,
         [Parameter(Mandatory, Position = 1)][string]$StudentId,
         [string[]]$ExtraRows = @()
     )
     $leftT = 'CSE 216   |   PC OPTIMIZATION ASSIGNMENT   |   ID ' + $StudentId
-    $rightT = "STEP $Step OF 9"
+    $rightT = "STEP $Step OF 6"
     $gap = [math]::Max(1, $script:CardInner - $leftT.Length - $rightT.Length)
     $out = @(
         (Format-BoxRule Top),
@@ -86,12 +86,12 @@ function Format-HeaderCard {
 }
 
 function Format-ProgressRow {
-    param([Parameter(Mandatory, Position = 0)][ValidateRange(1, 9)][int]$Step)
+    param([Parameter(Mandatory, Position = 0)][ValidateRange(1, 6)][int]$Step)
     $sq = @()
-    for ($i = 1; $i -le 9; $i++) { $sq += $(if ($i -le $Step) { $script:G.Full } else { $script:G.Empty }) }
-    $next = if ($Step -lt 9) { $StepNames[$Step] } else { 'upload to Classroom' }
+    for ($i = 1; $i -le 6; $i++) { $sq += $(if ($i -le $Step) { $script:G.Full } else { $script:G.Empty }) }
+    $next = if ($Step -lt 6) { $StepNames[$Step] } else { 'upload to Classroom' }
     $d = $script:G.Dot
-    return ('  ' + ($sq -join ' ') + "   Step $Step of 9 in progress  $d  Next: $next")
+    return ('  ' + ($sq -join ' ') + "   Step $Step of 6 in progress  $d  Next: $next")
 }
 
 function Format-Rule { return ('  ' + ($script:G.H * 72)) }
@@ -237,8 +237,9 @@ function Read-TypedAnswer {
             $raw = Read-Host
         }
         $a = ([string]$raw).Trim()
+        if ($a -ieq 'START OVER' -and $Allowed -notcontains 'START OVER' -and (Get-StartOverInfo).Can) { Confirm-StartOver; continue }
         if ($Allowed.Count -eq 0) { return $a }
-        foreach ($x in $Allowed) { if ($a -ieq $x) { return $x } }
+        foreach ($x in $Allowed) { if ($a -ieq $x) { if ($x -eq 'RESTART') { (Get-PageTable).Restarting = $true }; return $x } }
         if ($env:CSE216_TEST_ANSWERS) { throw "Test answer '$a' is not one of: $($Allowed -join ', ')" }
         Write-Host ("  Please type " + ($Allowed -join ' or ') + '.') -ForegroundColor Yellow
     }

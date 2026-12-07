@@ -1,4 +1,4 @@
-# CSE 216 PC Optimization Assignment - Step 5: Startup apps
+# CSE 216 PC Optimization Assignment - Step 4 (Choose): startup apps
 # What it does: lists the apps that Task Manager > Startup shows, opens Task Manager so YOU can
 #               disable the ones you do not need, then records what you changed.
 # What it changes: nothing by itself. You make the changes in Task Manager; they are easy to undo there.
@@ -27,14 +27,13 @@ function Write-StartupTable {
 
 Invoke-Step -Folder $folder -Body {
     if (Test-StageDone $folder 'startup') {
-        Write-HeaderCard -Step 5 -StudentId $StudentId
-        Write-Stamp -Kind OK -Text 'Step 5 is already done.'
-        Write-NextCommand '.\steps\06-optional.ps1'
+        Write-HeaderCard -Step 4 -StudentId $StudentId
+        Write-Stamp -Kind OK -Text 'The startup apps part is already done.'
         return
     }
     Assert-Prerequisite $folder 'startup'
     $before = @(Get-TaskManagerStartupItems)
-    Write-HeaderCard -Step 5 -StudentId $StudentId -ExtraRows @((Format-CardRow 'STATUS' 'You decide. The script changes nothing here.'))
+    Write-HeaderCard -Step 4 -StudentId $StudentId -ExtraRows @((Format-CardRow 'STATUS' 'You decide. The script changes nothing here.'))
     Write-Para ("Task Manager lists {0} startup apps on this PC ({1} enabled). Apps marked 'keep' run your touchpad, audio, hotkeys, security or file sync: disabling them can break those things. Disabling nothing is a valid choice." -f $before.Count, @($before | Where-Object Enabled).Count) 'White'
     Write-Host ''
     Write-StartupTable $before
@@ -63,12 +62,11 @@ Invoke-Step -Folder $folder -Body {
     $after = @(Get-TaskManagerStartupItems)
     $changed = @(Compare-StartupItems -Before $before -After $after)
     Write-Host ''
-    if ($changed.Count -eq 0) { Write-Stamp -Kind OK -Text 'No startup changes recorded. That is fine; explain your choice in the reflection.' }
+    if ($changed.Count -eq 0) { Write-Stamp -Kind OK -Text 'No startup changes recorded. That is fine; explain your choice in your answers.' }
     foreach ($c in $changed) { Write-Stamp -Kind OK -Text ("{0}: {1}" -f $c.Name, $c.Change) }
     $data = [ordered]@{ schemaVersion = 1; before = $before; after = $after; changed = $changed; other = $other }
     Write-JsonFile -Path (Join-Path $folder 'data\startup.json') -Object $data
     Set-StageComplete $folder 'startup' -Data @{ changedCount = $changed.Count; enabledBefore = @($before | Where-Object Enabled).Count; enabledAfter = @($after | Where-Object Enabled).Count }
     Write-StepLog $folder "startup complete, changed=$($changed.Count)"
-    Write-ProgressRow 5
-    Write-NextCommand '.\steps\06-optional.ps1'
+    Write-ProgressRow 4
 }

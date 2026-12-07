@@ -84,12 +84,12 @@ function Get-EligibilityReport {
     else { New-CheckItem 'PowerShell mode' 'STOP' "PowerShell is in $lm (often Smart App Control or a company policy)." 'This PC cannot run the assignment scripts. Use a different personal Windows PC.' }
 
     $r += if (Test-IsAdmin) { New-CheckItem 'Running as administrator' 'OK' '' '' }
-    else { New-CheckItem 'Running as administrator' 'STOP' 'This window is not running as administrator.' 'Right-click Start, choose Terminal (Admin) or Windows PowerShell (Admin), and run the command again.' }
+    else { New-CheckItem 'Running as administrator' 'STOP' 'This window is not running as administrator.' 'Close this window, double-click START-HERE and choose Yes.' }
 
     $u = Get-UserMatch
     $r += if ($u.LoggedOn -and $u.Elevated -ieq $u.LoggedOn) { New-CheckItem 'Same user' 'OK' $u.LoggedOn '' }
     elseif (-not $u.LoggedOn) { New-CheckItem 'Same user' 'NOTE' 'Could not find the signed-in desktop user.' '' }
-    else { New-CheckItem 'Same user' 'STOP' "Admin window user ($($u.Elevated)) is not the signed-in user ($($u.LoggedOn))." 'Sign in to Windows with your own account and make that account an administrator, then run again.' }
+    else { New-CheckItem 'Same user' 'STOP' "Admin window user ($($u.Elevated)) is not the signed-in user ($($u.LoggedOn))." 'Sign in to Windows with your own account and make that account an administrator, then double-click START-HERE again.' }
 
     $r += if (Test-SMode) { New-CheckItem 'Not in S mode' 'STOP' 'Windows is in S mode.' 'Switch out of S mode (Settings > System > Activation), or use another PC.' }
     else { New-CheckItem 'Not in S mode' 'OK' '' '' }
@@ -103,16 +103,16 @@ function Get-EligibilityReport {
 
     $pw = Get-PowerState
     $r += switch ($pw) {
-        'Battery' { New-CheckItem 'Plugged in' 'STOP' 'The laptop is on battery.' 'Plug in the charger and run the command again.' }
+        'Battery' { New-CheckItem 'Plugged in' 'STOP' 'The laptop is on battery.' 'Plug in the charger, then double-click START-HERE again.' }
         'NoBattery' { New-CheckItem 'Plugged in' 'OK' 'Desktop PC (no battery)' '' }
         default { $pc = Get-BatteryPercent; New-CheckItem 'Plugged in' 'OK' $(if ($null -ne $pc) { "battery $pc%" } else { '' }) '' }
     }
 
-    $r += if (Test-PendingReboot) { New-CheckItem 'No restart waiting' 'STOP' 'Windows is waiting to restart after an update.' 'Restart the PC, then run the command again.' }
+    $r += if (Test-PendingReboot) { New-CheckItem 'No restart waiting' 'STOP' 'Windows is waiting to restart after an update.' 'Restart the PC, log in, then double-click START-HERE again.' }
     else { New-CheckItem 'No restart waiting' 'OK' '' '' }
 
     $gb = Get-FreeSpaceGB
-    $r += if ($gb -lt 5) { New-CheckItem 'Free disk space' 'STOP' "Only $gb GB free on $($env:SystemDrive)" "Free at least 5 GB on $($env:SystemDrive), then run again." }
+    $r += if ($gb -lt 5) { New-CheckItem 'Free disk space' 'STOP' "Only $gb GB free on $($env:SystemDrive)" "Free at least 5 GB on $($env:SystemDrive), then double-click START-HERE again." }
     else { New-CheckItem 'Free disk space' 'OK' "$gb GB free" '' }
     return $r
 }

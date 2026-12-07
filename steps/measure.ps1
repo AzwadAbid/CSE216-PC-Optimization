@@ -1,8 +1,8 @@
-# CSE 216 PC Optimization Assignment - Steps 3 and 8: Measure before / Measure after
+# CSE 216 PC Optimization Assignment - Steps 2 (Before) and 6 (After): measure the PC
 # What it does: measures the boot load (first 5 minutes after start), waits for the PC to go quiet,
 #               then takes 3 idle readings of 30 seconds. Saves data\before.json or data\after.json.
 # What it changes: nothing (read-only), except that "-Stage After" restarts the PC once on the first
-#                  boot after step 7, because that boot does one-off cleanup work.
+#                  boot after the changes (step 5), because that boot does one-off cleanup work.
 param([Parameter(Mandatory)][ValidateSet('Before', 'After')][string]$Stage, [string]$StudentId)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\..\lib\Step.ps1"
@@ -11,7 +11,7 @@ Invoke-InWindowsPowerShell -ScriptPath $PSCommandPath -Arguments (Get-StepArgs $
 Initialize-Console
 $StudentId = Resolve-StudentId $StudentId
 $folder = Get-WorkingFolder $StudentId
-$stepNo = if ($Stage -eq 'Before') { 3 } else { 8 }
+$stepNo = if ($Stage -eq 'Before') { 2 } else { 6 }
 $key = 'measure' + $Stage
 $script:rows = [ordered]@{ a = 'WAITING'; b = 'WAITING'; c = 'WAITING'; d = 'WAITING' }
 $script:barLine = $null; $script:noteLine = $null; $script:bootRow = $null
@@ -39,7 +39,7 @@ function Show-MeasureScreen {
         }
     }
     Write-ProgressRow $stepNo
-    Write-Host '  Ctrl+C stops. Run the same command again to continue where you left off.' -ForegroundColor DarkGray
+    Write-Host '  Leave this window open. If you close it, double-click START-HERE to continue.' -ForegroundColor DarkGray
 }
 
 function Format-MinSec([double]$s) { $s = [math]::Max(0, [int]$s); return ('{0}:{1:00}' -f [int][math]::Floor($s / 60), ($s % 60)) }
@@ -48,18 +48,16 @@ Invoke-Step -Folder $folder -Body {
     if (Test-StageDone $folder $key) {
         Write-HeaderCard -Step $stepNo -StudentId $StudentId
         Write-Stamp -Kind OK -Text "Measure $($Stage.ToLowerInvariant()) is already done."
-        Write-NextCommand ".\steps\03-benchmark.ps1 -Stage $Stage"
         return
     }
     $state = Get-AssignmentState $folder
 
-    # First boot after step 7: record it, explain, restart once more.
+    # Step 5, first boot after the changes: record it, explain, restart once more.
     if ($Stage -eq 'After' -and -not $state['stages'].Contains('afterReboot1')) {
         Assert-Prerequisite $folder 'afterReboot1'
-        Write-HeaderCard -Step 8 -StudentId $StudentId -ExtraRows @((Format-CardRow 'STATUS' 'Restart needed before measuring'))
+        Write-HeaderCard -Step 5 -StudentId $StudentId -ExtraRows @((Format-CardRow 'STATUS' 'Restart needed before measuring'))
         Write-Para 'This is the first start after your changes. Windows does one-off cleanup work on this boot, so it is not measured. The PC restarts once more (restart 3 of 3).' 'White'
-        Write-Para 'After you log in, double-click START-HERE.cmd again, or in admin PowerShell run:' 'White'
-        Write-Host '    .\steps\02-measure.ps1 -Stage After' -ForegroundColor Cyan
+        Write-Para 'After you log in, double-click START-HERE and choose Yes.' 'White'
         Write-Para 'Log in straight away after the restart and do not open other apps.' 'Yellow'
         Set-StageComplete $folder 'afterReboot1'
         Set-PageScreen 5 'Restart once more (3 of 3)' 'read' @('This was the first start after your changes. Windows does one-off work on this start, so it is not measured.') @((New-PageBlock steps -Rows @('Click Restart the PC now.', 'Log in straight away. Do not open anything else.', 'Double-click START-HERE and choose Yes.', 'Leave the PC alone for about 15 minutes. The screen may turn off. This page opens again when it needs you.')))
@@ -70,16 +68,16 @@ Invoke-Step -Folder $folder -Body {
 
     Assert-Prerequisite $folder $key
     if ((Get-PowerState) -eq 'Battery') {
-        Write-Stamp -Kind STOP -Text 'The laptop is on battery. Plug in the charger, restart the PC, and run the same command again.'
+        Write-Stamp -Kind STOP -Text 'The laptop is on battery. Plug in the charger, then try again.'
         (Get-PageTable).Stop = 'The laptop is on battery. Plug in the charger, then try again.'
         exit 1
     }
     if (-not (Test-FreshBoot)) {
         Write-HeaderCard -Step $stepNo -StudentId $StudentId
         Write-Stamp -Kind NOTE -Text ('The PC has been on for {0}. Measuring needs a fresh start.' -f (Format-MinSec (Get-UptimeSeconds)))
-        Write-Para 'Step 3 and step 8 measure the first 5 minutes after the PC starts, so the PC must restart now. Nothing is measured on this boot. (This also happens if you shut down and started again, because Windows Fast Startup resumes the old session.)' 'White' 11
-        Write-Para "After you log in, run the same command again straight away: .\steps\02-measure.ps1 -Stage $Stage" 'White' 11
-        Set-PageScreen $(if ($Stage -eq 'Before') { 2 } else { 6 }) 'Restart the PC to measure it' 'read' @('The PC has been on too long to measure its first 5 minutes. Nothing was measured yet. Use Restart, not Shut down.') @((New-PageBlock steps -Rows @('Save your work and close all other apps.', 'Click Restart the PC now.', 'Log in straight away. Do not open anything else.', 'Double-click START-HERE and choose Yes.', 'Leave the PC alone. This page opens again when it needs you.')))
+        Write-Para 'Step 2 and step 6 measure the first 5 minutes after the PC starts, so the PC must restart now. Nothing is measured on this boot. (This also happens if you shut down and started again, because Windows Fast Startup resumes the old session.)' 'White' 11
+        Write-Para 'After you log in, double-click START-HERE straight away and choose Yes.' 'White' 11
+        Set-PageScreen $(if ($Stage -eq 'Before') { 2 } else { 6 }) 'Restart the PC to measure it' 'read' @('The PC has been on too long to measure its first 5 minutes. Nothing was measured yet. Use Restart, not Shut down.') @((New-PageBlock steps -Rows @('Save your work and close all other apps.', 'Click Restart the PC now.', 'Log in straight away. Do not open anything else.', 'Double-click START-HERE and choose Yes.', 'Leave the PC alone. The screen may turn off. This page opens again when it needs you.')))
         [void](Read-TypedAnswer 'Type RESTART to restart now' @('RESTART'))
         Restart-Computer -Force
         return
@@ -145,5 +143,4 @@ Invoke-Step -Folder $folder -Body {
     Write-Stamp -Kind OK -Text ("Saved data\{0}.json" -f $Stage.ToLowerInvariant())
     if ($boot.LateLogin) { Write-Stamp -Kind NOTE -Text 'You logged in more than 2 minutes after start. This is noted in your report.' }
     if ($idle.BusyFlag) { Write-Stamp -Kind NOTE -Text 'Windows was busy (update, scan or indexing). This is noted in your report.' }
-    Write-NextCommand ".\steps\03-benchmark.ps1 -Stage $Stage"
 }

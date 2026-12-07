@@ -13,14 +13,14 @@ BeforeAll {
 Describe 'Get-NextStageCommand' {
     It 'maps a fresh folder to step 00' {
         $c = Get-NextStageCommand -Folder (New-StateFolder @())
-        $c.Script | Should -Be 'steps\00-check.ps1'
+        $c.Script | Should -Be 'steps\check.ps1'
         $c.Arguments.Count | Should -Be 0
         $c.Arguments | Should -BeOfType [hashtable]
     }
     It 'passes -Stage After for the AFTER measurement' {
         $f = New-StateFolder @('check', 'restorePoint', 'measureBefore', 'benchBefore', 'debloat', 'startup', 'optional', 'predict')
         $c = Get-NextStageCommand -Folder $f
-        $c.Script | Should -Be 'steps\02-measure.ps1'
+        $c.Script | Should -Be 'steps\measure.ps1'
         $c.Arguments.Stage | Should -Be 'After'
     }
     It 'returns nothing when every stage is done' {
@@ -34,7 +34,7 @@ Describe 'Invoke-Assignment' {
         $f = New-StateFolder @('check', 'restorePoint', 'measureBefore', 'benchBefore')
         $script:calls = @()
         Invoke-Assignment -Folder $f -StudentId '2210345' -Runner { param($s, $a) $script:calls += $s; return 1 } | Out-Null
-        $script:calls | Should -Be @('steps\04-debloat.ps1')
+        $script:calls | Should -Be @('steps\clean-up.ps1')
     }
     It 'keeps going while each step finishes and stops after the report' {
         $f = New-StateFolder @('check', 'restorePoint', 'measureBefore', 'benchBefore', 'debloat', 'startup', 'optional', 'predict', 'afterReboot1', 'measureAfter')
@@ -45,7 +45,7 @@ Describe 'Invoke-Assignment' {
             Set-StageComplete $f (Get-NextStageName -Folder $f) -Data @{}
             return 0 }
         Invoke-Assignment -Folder $f -StudentId '2210345' -Runner $runner | Out-Null
-        $script:calls | Should -Be @('steps\03-benchmark.ps1', 'steps\08-report.ps1')
+        $script:calls | Should -Be @('steps\benchmark.ps1', 'steps\report.ps1')
     }
     It 'stops when a step does not finish its stage' {
         $f = New-StateFolder @('check')

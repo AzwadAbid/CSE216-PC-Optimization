@@ -152,7 +152,7 @@ function Invoke-DebloatStep {
         if ($skipTelemetry) { $notes += 'Smart App Control is active on this PC, so the Windows usage-data settings stay as they are.' }
         Set-PageScreen 3 'Clean up Windows' 'change' $notes @((New-PageBlock note -Text 'Sync OneNote and To Do, and export Journal, before you continue. These apps are removed, and notes saved only in them are lost.'), (New-PageBlock list -Title "Settings that change ($($sets.Count))" -Rows $sets), (New-PageBlock list -Title "Apps that are removed, if you have them ($($apps.Count))" -Rows $apps -Closed))
         $a = Read-TypedAnswer 'Type YES to make these changes, or NO to stop' @('YES', 'NO') -Page @{ YES = 'Make these changes' }
-        if ($a -ne 'YES') { throw 'Debloat cancelled. Nothing was changed. Run the same command again when you are ready.' }
+        if ($a -ne 'YES') { throw 'You chose not to make the changes yet. Nothing was changed. Try again when you are ready.' }
         $before = Get-InstalledAppNames
         $dir = Split-Path $dataPath
         if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
@@ -171,7 +171,7 @@ function Invoke-DebloatStep {
         Write-Host '  ....     Running Win11Debloat (a few minutes; the taskbar may flicker)' -ForegroundColor DarkGray
         Set-PageBusy 'Cleaning up Windows. This can take a few minutes, and the taskbar may flicker.'
         $code = Invoke-Win11Debloat -Arguments $args0 -LogPath (Join-Path $lo 'win11debloat.log')
-        if ($code -ne 0) { throw "Win11Debloat stopped with exit code $code. Run the same command again; if it fails twice, reply on the Classroom assignment." }
+        if ($code -ne 0) { throw "Win11Debloat stopped with exit code $code. Try again. If it fails twice, reply on the Classroom assignment." }
         Set-EdgeBackgroundOff
         $extra['tasksDisabled'] = @(Disable-ExtraTasks)
         $extra['adobeTasksRemoved'] = @(Remove-AdobeUpdateTasks -BackupFolder (Join-Path $lo 'adobe-tasks'))

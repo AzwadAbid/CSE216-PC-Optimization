@@ -33,12 +33,12 @@ Items the script cannot detect are not held against you.
 
 ## Written answers (English or Bangla)
 
-Write 60-100 words per answer (Q1: 100-150). The script checks a minimum length before it accepts the file.
+Write at least 30 words for the prediction, the startup apps, Q1 and Q2. The page checks this. Clear reasons and your own numbers matter more than length.
 
-- **Prediction** (step 7, before measuring AFTER): Which headline metric will change most? Will Geekbench multi-core change by more than the gap between your two BEFORE runs? Why?
+- **Prediction** (step 5, before measuring AFTER): Which headline metric will change most? Will Geekbench multi-core change by more than the gap between your two BEFORE runs? Why?
 - **Startup apps:** for each item you disabled or deliberately kept, one line why (or why you disabled nothing).
 - **Optional tweaks applied** (one line why each, or "none") and **Shared PC?** (yes/no, with whom).
-- **Q1.** Using the process table in your report, which processes that disappeared account for the biggest RAM/CPU savings, and where did they come from (debloat, your startup choices, optional tweaks)? Was your Geekbench change bigger than the gap between your two BEFORE runs, and so a real change? If your data showed little change, explain why.
+- **Q1.** Using the process table in your report, which processes that disappeared account for the biggest RAM/CPU savings, and where did they come from (the clean-up, your startup choices, optional tweaks, or Windows itself)? Was your Geekbench change bigger than the gap between your two BEFORE runs, and so a real change? If your data showed little change, explain why.
 - **Q2.** Pick a computer different from yours (for example a 4 GB Windows 10 laptop, or a gaming desktop). What would you apply, what would you skip, and why?
 
 Marking is AI-assisted. Every flagged case is reviewed by the instructor.

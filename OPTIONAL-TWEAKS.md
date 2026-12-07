@@ -1,6 +1,6 @@
-# Optional tweaks (step 6)
+# Optional tweaks (step 4)
 
-These are **optional**. They are **not required** and earn **no extra marks**. The assignment scripts never apply them: step 6 shows each one, you choose any you intend to use, and then you apply it yourself with the built-in Windows setting named below. Step 8 records whether each one is on or off.
+These are **optional**. They are **not required** and earn **no extra marks**. The assignment scripts never apply them: step 4 shows each one, you choose any you intend to use, and then you apply it yourself with the built-in Windows setting named below. Step 6 records whether each one is on or off.
 
 If you are unsure, skip it. Skipping everything is completely fine.
 
@@ -60,7 +60,7 @@ If you are unsure, skip it. Skipping everything is completely fine.
 
 ### 6. Ultimate Performance power plan (desktops only)
 
-Step 6 does not show this on laptops.
+Step 4 does not show this on laptops.
 
 | | |
 |---|---|

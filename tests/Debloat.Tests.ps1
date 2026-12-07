@@ -38,7 +38,7 @@ Describe 'Invoke-DebloatStep' {
     It 'does not run when the student types NO' {
         Mock Read-TypedAnswer { 'NO' }
         $f = New-TestFolder
-        { Invoke-DebloatStep -Folder $f -ParamsPath $script:paramsPath } | Should -Throw '*cancelled*'
+        { Invoke-DebloatStep -Folder $f -ParamsPath $script:paramsPath } | Should -Throw '*chose not to*'
         Should -Invoke Invoke-Win11Debloat -Times 0 -Exactly
     }
     It 'invokes with exactly the signed-off parameters and never the default switch' {

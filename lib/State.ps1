@@ -7,19 +7,19 @@ $script:StageOrder = @(
     'optional', 'predict', 'afterReboot1', 'measureAfter', 'benchAfter', 'report', 'cleanup'
 )
 $script:StageCommand = @{
-    check         = '.\steps\00-check.ps1'
-    restorePoint  = '.\steps\01-restore-point.ps1'
-    measureBefore = '.\steps\02-measure.ps1 -Stage Before'
-    benchBefore   = '.\steps\03-benchmark.ps1 -Stage Before'
-    debloat       = '.\steps\04-debloat.ps1'
-    startup       = '.\steps\05-startup.ps1'
-    optional      = '.\steps\06-optional.ps1'
-    predict       = '.\steps\07-predict.ps1'
-    afterReboot1  = '.\steps\02-measure.ps1 -Stage After'
-    measureAfter  = '.\steps\02-measure.ps1 -Stage After'
-    benchAfter    = '.\steps\03-benchmark.ps1 -Stage After'
-    report        = '.\steps\08-report.ps1'
-    cleanup       = '.\steps\09-cleanup.ps1'
+    check         = '.\steps\check.ps1'
+    restorePoint  = '.\steps\restore-point.ps1'
+    measureBefore = '.\steps\measure.ps1 -Stage Before'
+    benchBefore   = '.\steps\benchmark.ps1 -Stage Before'
+    debloat       = '.\steps\clean-up.ps1'
+    startup       = '.\steps\startup.ps1'
+    optional      = '.\steps\optional.ps1'
+    predict       = '.\steps\predict.ps1'
+    afterReboot1  = '.\steps\measure.ps1 -Stage After'
+    measureAfter  = '.\steps\measure.ps1 -Stage After'
+    benchAfter    = '.\steps\benchmark.ps1 -Stage After'
+    report        = '.\steps\report.ps1'
+    cleanup       = '.\steps\remove-tools.ps1'
 }
 # stage -> earlier stage that must be on an OLDER boot (a restart in between)
 $script:RestartAfter = @{ measureBefore = 'restorePoint'; afterReboot1 = 'predict'; measureAfter = 'afterReboot1' }
@@ -170,9 +170,9 @@ function Assert-Prerequisite {
     $e = Get-PrereqError -Folder $Folder -Stage $Stage
     if ($null -eq $e) { return }
     $msg = if ($e.Reason -eq 'RestartNeeded') {
-        "Restart the PC first. After logging in, double-click START-HERE.cmd again, or in admin PowerShell run: $($e.NextCommand)"
+        "Restart the PC first. After you log in, double-click START-HERE."
     } else {
-        "An earlier step is not finished. Run this next: $($e.NextCommand)"
+        'An earlier step is not finished. Double-click START-HERE to continue from there.'
     }
     $ex = New-Object System.InvalidOperationException $msg
     $ex | Add-Member -NotePropertyName NextCommand -NotePropertyValue $e.NextCommand

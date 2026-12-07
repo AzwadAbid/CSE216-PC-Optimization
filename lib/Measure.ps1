@@ -1,5 +1,5 @@
 # lib/Measure.ps1 - measurements (spec 4.5) and Geekbench runs. Read-only, except installing
-# Geekbench (step 3) and writing files in the working folder.
+# Geekbench (steps 2 and 6) and writing files in the working folder.
 Set-StrictMode -Version 2.0
 . "$PSScriptRoot\Page.ps1"
 

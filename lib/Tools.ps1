@@ -94,7 +94,7 @@ function Invoke-Download {
                 catch { Start-Sleep -Seconds (5 * $try) }
             }
         }
-        throw "Download failed. Check your internet connection and run the same command again."
+        throw "Download failed. Check your internet connection, then try again."
     } finally { $ProgressPreference = $old }
 }
 
