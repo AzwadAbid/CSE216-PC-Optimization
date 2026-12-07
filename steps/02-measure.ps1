@@ -1,6 +1,6 @@
 # CSE 216 PC Optimization Assignment - Steps 3 and 8: Measure before / Measure after
-# What it does: measures the boot load (first 8 minutes after start), waits for the PC to go quiet,
-#               then takes 3 idle readings of 60 seconds. Saves data\before.json or data\after.json.
+# What it does: measures the boot load (first 5 minutes after start), waits for the PC to go quiet,
+#               then takes 3 idle readings of 30 seconds. Saves data\before.json or data\after.json.
 # What it changes: nothing (read-only), except that "-Stage After" restarts the PC once on the first
 #                  boot after step 7, because that boot does one-off cleanup work.
 param([Parameter(Mandatory)][ValidateSet('Before', 'After')][string]$Stage, [string]$StudentId)
@@ -26,7 +26,7 @@ function Show-MeasureScreen {
     $extra = @((Format-CardRow 'STATUS' 'READ-ONLY  Nothing is changed in this step.'))
     if ($script:bootRow) { $extra += (Format-CardRow 'BOOT' $script:bootRow) }
     Write-HeaderCard -Step $stepNo -StudentId $StudentId -ExtraRows $extra
-    $labels = [ordered]@{ a = 'a. Boot load, first 8 minutes after start'; b = 'b. Wait for the PC to go quiet'; c = 'c. Idle readings, 3 x 60 seconds'; d = 'd. Geekbench, 2 runs with cool-down' }
+    $labels = [ordered]@{ a = 'a. Boot load, first 5 minutes after start'; b = 'b. Wait for the PC to go quiet'; c = 'c. Idle readings, 3 x 30 seconds'; d = $(if ($Stage -eq 'Before') { 'd. Geekbench, 2 runs with cool-down' } else { 'd. Geekbench, 1 run' }) }
     foreach ($k in $labels.Keys) {
         $st = $script:rows[$k]
         $col = switch ($st) { 'RUNNING' { 'Yellow' } 'DONE' { 'Green' } default { 'DarkGray' } }
@@ -75,7 +75,7 @@ Invoke-Step -Folder $folder -Body {
     if (-not (Test-FreshBoot)) {
         Write-HeaderCard -Step $stepNo -StudentId $StudentId
         Write-Stamp -Kind NOTE -Text ('The PC has been on for {0}. Measuring needs a fresh start.' -f (Format-MinSec (Get-UptimeSeconds)))
-        Write-Para 'Step 3 and step 8 measure the first 8 minutes after the PC starts, so the PC must restart now. Nothing is measured on this boot. (This also happens if you shut down and started again, because Windows Fast Startup resumes the old session.)' 'White' 11
+        Write-Para 'Step 3 and step 8 measure the first 5 minutes after the PC starts, so the PC must restart now. Nothing is measured on this boot. (This also happens if you shut down and started again, because Windows Fast Startup resumes the old session.)' 'White' 11
         Write-Para "After you log in, run the same command again straight away: .\steps\02-measure.ps1 -Stage $Stage" 'White' 11
         [void](Read-TypedAnswer 'Type RESTART to restart now' @('RESTART'))
         Restart-Computer -Force
@@ -94,11 +94,11 @@ Invoke-Step -Folder $folder -Body {
     $script:rows['a'] = 'DONE'; $script:rows['b'] = 'RUNNING'; $script:barLine = $null
     $settle = Wait-Settle -OnTick {
         param($el, $avg)
-        $script:noteLine = ('Average CPU {0:N0}% over the last minute (waiting for under 10%). {1} of 10:00 max.' -f $avg, (Format-MinSec $el))
+        $script:noteLine = ('Average CPU {0:N0}% over the last minute (waiting for under 10%). {1} of 5:00 max.' -f $avg, (Format-MinSec $el))
         Show-MeasureScreen
     }
     $script:rows['b'] = 'DONE'; $script:rows['c'] = 'RUNNING'
-    $idle = Get-IdleSamples -Count 3 -Seconds 60 -OnTick {
+    $idle = Get-IdleSamples -Count 3 -Seconds 30 -OnTick {
         param($i, $n)
         $script:noteLine = "Reading $i of $n. Please leave the PC alone."
         Show-MeasureScreen -Force

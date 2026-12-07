@@ -12,11 +12,11 @@ $script:ReflectionParts = [ordered]@{
     'SHARED-PC' = @('Shared PC? yes/no, and with whom.')
     'Q1'        = @('Q1. Using the process table in your report, which processes that disappeared account for the',
         'biggest RAM/CPU savings, and where did they come from (debloat, your startup choices, optional tweaks)?',
-        'Was your Geekbench change bigger than the gap between your two runs, and so a real change?',
+        'Was your Geekbench change bigger than the gap between your two BEFORE runs, and so a real change?',
         'If your data showed little change, explain why. (100-150 words)')
     'Q2'        = @('Q2. Pick a computer different from yours (e.g. 4 GB Windows 10 laptop, gaming desktop).',
         'What would you apply, what would you skip, and why? (60-100 words)')
-    'Q3'        = @('Q3. Look at your boot-load numbers and the top processes in the first 8 minutes after boot.',
+    'Q3'        = @('Q3. Look at your boot-load numbers and the top processes in the first 5 minutes after boot.',
         'When does background work actually cost you CPU time and memory, and when does it not matter?',
         'Use your own numbers; if your data did not show a cost, explain why. (60-100 words)')
 }

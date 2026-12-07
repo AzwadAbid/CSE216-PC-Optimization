@@ -2,7 +2,7 @@
 # Geekbench (step 3) and writing files in the working folder.
 Set-StrictMode -Version 2.0
 
-$script:BootWindowSeconds = 480
+$script:BootWindowSeconds = 300
 $script:LateLoginSeconds = 120
 $script:NoiseProcesses = @('TiWorker', 'MsMpEng', 'SearchIndexer', 'TrustedInstaller')
 $script:GeekbenchMode = 'Cli'      # Cli | GuiPaste (decided by spike 1)
@@ -78,7 +78,7 @@ function Get-CpuPct {
 }
 
 function Wait-Settle {
-    param([double]$ThresholdPercent = 10, [int]$IntervalSeconds = 5, [int]$WindowSeconds = 60, [int]$CapSeconds = 600, [scriptblock]$OnTick)
+    param([double]$ThresholdPercent = 10, [int]$IntervalSeconds = 5, [int]$WindowSeconds = 60, [int]$CapSeconds = 300, [scriptblock]$OnTick)
     $need = [math]::Max(1, [int]($WindowSeconds / $IntervalSeconds))
     $q = New-Object System.Collections.Generic.Queue[double]
     $elapsed = 0
@@ -162,7 +162,7 @@ function Get-Median {
 }
 
 function Get-IdleSamples {
-    param([int]$Count = 3, [int]$Seconds = 60, [scriptblock]$OnTick)
+    param([int]$Count = 3, [int]$Seconds = 30, [scriptblock]$OnTick)
     $mem = @(); $pc = @(); $svc = @(); $st = @(); $cpu = @(); $cs = @()
     $agg = @{}
     for ($i = 1; $i -le $Count; $i++) {
@@ -345,8 +345,15 @@ function Read-GeekbenchScore {
     }
 }
 
+function Get-BenchRunCount {
+    # BEFORE runs twice: the gap between the two runs is the normal range. AFTER needs one run to compare with it.
+    param([Parameter(Mandatory)][ValidateSet('Before', 'After')][string]$Stage)
+    if ($Stage -eq 'Before') { return 2 }
+    return 1
+}
+
 function Invoke-BenchStage {
-    param([Parameter(Mandatory)][ValidateSet('Before', 'After')][string]$Stage, [Parameter(Mandatory)][string]$Folder, [int]$Runs = 2, [int]$CoolDownSeconds = 120, [scriptblock]$OnTick)
+    param([Parameter(Mandatory)][ValidateSet('Before', 'After')][string]$Stage, [Parameter(Mandatory)][string]$Folder, [int]$Runs = (Get-BenchRunCount $Stage), [int]$CoolDownSeconds = 60, [scriptblock]$OnTick)
     $links = @(); $errors = @(); $claims = @()
     for ($i = 1; $i -le $Runs; $i++) {
         if ($i -gt 1) {

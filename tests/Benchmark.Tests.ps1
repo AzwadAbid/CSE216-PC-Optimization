@@ -53,13 +53,21 @@ Describe 'Invoke-BenchStage' {
         $r.Links.Count | Should -Be 0
         (Get-AssignmentState $f).stages.benchBefore.data.linkMissing | Should -BeTrue
     }
-    It 'two runs with a 120 s cool-down between them' {
+    It 'BEFORE: two runs with a 60 s cool-down between them' {
         $f = New-TestFolder
         $script:n = 0
         Mock Invoke-Geekbench { $script:n++; "https://browser.geekbench.com/v6/cpu/10$($script:n)`n Single-Core Score 1000`n Multi-Core Score 4000" }
-        $r = Invoke-BenchStage -Stage After -Folder $f
+        $r = Invoke-BenchStage -Stage Before -Folder $f
         $r.Links.Count | Should -Be 2
-        Should -Invoke Start-Sleep -ParameterFilter { $Seconds -eq 120 } -Times 1 -Exactly
+        Should -Invoke Start-Sleep -ParameterFilter { $Seconds -eq 60 } -Times 1 -Exactly
+        (Get-AssignmentState $f).stages.benchBefore.data.linkMissing | Should -BeFalse
+    }
+    It 'AFTER: one run, no cool-down, and the link is not reported as missing' {
+        $f = New-TestFolder
+        Mock Invoke-Geekbench { "https://browser.geekbench.com/v6/cpu/201`n Single-Core Score 1000`n Multi-Core Score 4000" }
+        $r = Invoke-BenchStage -Stage After -Folder $f
+        $r.Links.Count | Should -Be 1
+        Should -Invoke Start-Sleep -Times 0 -Exactly
         $s = Get-AssignmentState $f
         $s.stages.benchAfter.data.linkMissing | Should -BeFalse
         Test-Path (Join-Path $f 'data\bench-after.json') | Should -BeTrue

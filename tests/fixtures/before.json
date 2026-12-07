@@ -13,7 +13,7 @@
   },
   "bootLoad": {
     "busySeconds": 612,
-    "readAtUptime": 480,
+    "readAtUptime": 300,
     "logicalProcessors": 8,
     "loginOffsetSeconds": 41,
     "lateLogin": false,

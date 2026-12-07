@@ -45,7 +45,7 @@ function Read-JsonFile {
 }
 
 function Get-BenchSummary {
-    param($Bench)
+    param($Bench, [int]$Needed = 2)
     $runs = @(); if ($Bench) { $runs = @($Bench.runs) }
     $multi = @($runs | Where-Object { $null -ne $_.multi } | ForEach-Object { [double]$_.multi })
     $single = @($runs | Where-Object { $null -ne $_.single } | ForEach-Object { [double]$_.single })
@@ -54,7 +54,7 @@ function Get-BenchSummary {
         links = @($runs | ForEach-Object { $_.url }); single = (& $mean $single); multi = (& $mean $multi)
         multiGap = $(if ($multi.Count -ge 2) { [math]::Abs($multi[0] - $multi[1]) } else { $null })
         singleGap = $(if ($single.Count -ge 2) { [math]::Abs($single[0] - $single[1]) } else { $null })
-        linkMissing = [bool]($runs.Count -lt 2)
+        linkMissing = [bool]($runs.Count -lt $Needed)
     }
 }
 
@@ -71,8 +71,8 @@ function Get-SubmissionDiff {
     param([Parameter(Mandatory)][string]$Folder)
     $d = Join-Path $Folder 'data'
     $b = Read-JsonFile (Join-Path $d 'before.json'); $a = Read-JsonFile (Join-Path $d 'after.json')
-    $bb = Get-BenchSummary (Read-JsonFile (Join-Path $d 'bench-before.json'))
-    $ba = Get-BenchSummary (Read-JsonFile (Join-Path $d 'bench-after.json'))
+    $bb = Get-BenchSummary (Read-JsonFile (Join-Path $d 'bench-before.json')) -Needed 2
+    $ba = Get-BenchSummary (Read-JsonFile (Join-Path $d 'bench-after.json')) -Needed 1
     $st = Read-JsonFile (Join-Path $d 'startup.json'); $db = Read-JsonFile (Join-Path $d 'debloat.json'); $op = Read-JsonFile (Join-Path $d 'optional.json')
     $spread = $null
     if ($b -and (Get-Prop $b.idle 'spread')) { $s = $b.idle.spread; $spread = @{ CommittedGB = $s.committedGB; AvailableGB = $s.availableGB; Processes = $s.processes; RunningServices = $s.runningServices; IdleCpuPct = $s.idleCpuPct } }
@@ -144,7 +144,7 @@ function ConvertTo-ReportHtml {
     if ($f.osChanged) { $notes += 'Windows was updated between BEFORE and AFTER, which also affects the results.' }
     if ($f.lateLoginBefore -or $f.lateLoginAfter) { $notes += 'Logged in late (more than 2 minutes after start) on a measured boot.' }
     if ($f.busyBefore -or $f.busyAfter) { $notes += 'Windows was busy (update, scan or indexing) during the idle readings.' }
-    if ($f.settleNotMetBefore -or $f.settleNotMetAfter) { $notes += 'The PC did not go quiet within 10 minutes before the idle readings.' }
+    if ($f.settleNotMetBefore -or $f.settleNotMetAfter) { $notes += 'The PC did not go quiet within 5 minutes before the idle readings.' }
     if ($f.linkMissingBefore -or $f.linkMissingAfter) { $notes += 'A Geekbench result link is missing.' }
     if ($f.fingerprintMismatch) { $notes += 'BEFORE and AFTER were measured on different machines.' }
     foreach ($n in $notes) { [void]$sb.Append('<div class="note">' + (ConvertTo-HtmlText $n) + '</div>') }
@@ -182,7 +182,7 @@ function ConvertTo-ReportHtml {
     [void]$sb.Append('</table><table><tr><th>New after</th><th>RAM MB</th><th>CPU %</th></tr>')
     foreach ($p in @($Diff.processTable.new)) { [void]$sb.Append('<tr><td>' + (ConvertTo-HtmlText $p.name) + '</td><td class="n">' + (Format-Num $p.ramMB 1) + '</td><td class="n">' + (Format-Num $p.cpuPct 3) + '</td></tr>') }
     [void]$sb.Append('</table>')
-    [void]$sb.Append('<h2>Top processes in the first 8 minutes (cumulative CPU seconds at the read point)</h2><table><tr><th>Before</th><th>CPU s</th><th>After</th><th>CPU s</th></tr>')
+    [void]$sb.Append('<h2>Top processes in the first 5 minutes (cumulative CPU seconds at the read point)</h2><table><tr><th>Before</th><th>CPU s</th><th>After</th><th>CPU s</th></tr>')
     $tb = @($Diff.topBootProcesses.before); $ta = @($Diff.topBootProcesses.after)
     for ($i = 0; $i -lt [math]::Max($tb.Count, $ta.Count); $i++) {
         $x = if ($i -lt $tb.Count) { $tb[$i] } else { $null }; $y = if ($i -lt $ta.Count) { $ta[$i] } else { $null }

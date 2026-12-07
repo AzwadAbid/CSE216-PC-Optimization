@@ -9,13 +9,6 @@
       "single": 1205,
       "multi": 5850,
       "utc": "x"
-    },
-    {
-      "index": 2,
-      "url": "https://browser.geekbench.com/v6/cpu/202",
-      "single": 1208,
-      "multi": 5872,
-      "utc": "x"
     }
   ],
   "errors": [],

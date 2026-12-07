@@ -55,6 +55,9 @@ Describe 'Get-SubmissionDiff' {
         @($d.processTable.gone | ForEach-Object { $_.name }) | Should -Contain 'Steam'
         @($d.processTable.new | ForEach-Object { $_.name }) | Should -Contain 'NewThing'
         $d.geekbench.before.links.Count | Should -Be 2
+        $d.geekbench.after.links.Count | Should -Be 1
+        $d.flags.linkMissingBefore | Should -BeFalse
+        $d.flags.linkMissingAfter | Should -BeFalse
         $d.geekbench.multiGapPct | Should -BeGreaterThan 0
         $d.printing.affected | Should -BeFalse
         $d.startup.changed.Count | Should -Be 2

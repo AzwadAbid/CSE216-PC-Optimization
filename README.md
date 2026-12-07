@@ -15,7 +15,7 @@
 - **Back up your coursework** (OneDrive, Google Drive or a USB drive).
 - If BitLocker or device encryption is on, step 1 asks you to save the recovery key first (account.microsoft.com/devices/recoverykey).
 - **The restore point is a safety net, not a guarantee.** In testing it brought back the removed apps and settings, but System Restore occasionally fails; a missing app can be reinstalled from the Microsoft Store.
-- **Time:** about 1.5-2 hours, **up to 3 hours on older laptops**. You can stop and continue later. Mac: add 2-3 hours for setting up the VM.
+- **Time:** about 1-1.5 hours, **up to 2.5 hours on older laptops**. You can stop and continue later. Mac: add 2-3 hours for setting up the VM.
 - **Only download from the Classroom link**, and check that the release code shown in step 1 matches Classroom. Running administrator scripts from the internet is normally unsafe; this release is a reviewed exception for this course.
 
 ## 2. Run it
@@ -44,7 +44,7 @@ Set-ExecutionPolicy -Scope Process Bypass -Force     # this window only; nothing
 .\steps\08-report.ps1
 ```
 
-**After each restart (3 in total): log in straight away, open admin PowerShell in the same folder, and run the same command again.** It continues where you left off. Your progress is kept in `%USERPROFILE%\CSE216\<ID>_CSE216`, so re-downloading the release never loses it.
+**After each restart (3 in total): log in straight away (measuring must start within 5 minutes), open admin PowerShell in the same folder, and run the same command again.** It continues where you left off. Your progress is kept in `%USERPROFILE%\CSE216\<ID>_CSE216`, so re-downloading the release never loses it.
 
 ## 3. What the script changes on your PC
 

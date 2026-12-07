@@ -47,6 +47,17 @@ Describe 'RUBRIC' {
     }
 }
 
+Describe 'Timings' {
+    It 'scripts and documents all state the same timings as the code' {
+        . (Join-Path $script:root 'lib\Measure.ps1')
+        $script:BootWindowSeconds | Should -Be 300
+        $hits = Get-ChildItem (Join-Path $script:root 'steps'), (Join-Path $script:root 'lib'), $script:root -File | Where-Object Extension -in '.ps1', '.md' |
+            Select-String -Pattern '8 minutes|eight minutes|10 minutes|10:00 max|3 x 60|of 60 seconds|2-minute cool|gap between your two runs'
+        $hits | Should -BeNullOrEmpty
+        Get-Content (Join-Path $script:root 'RUBRIC.md') -Raw | Should -Match '1 valid link'
+    }
+}
+
 Describe 'All documents' {
     It 'no doc suggests disabling Defender or Smart App Control' {
         $hits = Get-ChildItem $script:root -Filter *.md -Recurse | Select-String -Pattern '(disable|turn off|turning off).{0,30}(Defender|Smart App Control)' |
