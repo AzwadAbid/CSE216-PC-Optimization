@@ -57,7 +57,7 @@ button:hover:enabled{box-shadow:0 2px 8px rgb(11 50 95/.22)}
 button:active:enabled{box-shadow:none;opacity:.85}
 button.main{background:var(--ac);color:var(--on)}
 button:disabled{opacity:.6;cursor:default}
-button.sent:disabled{opacity:1}
+button.sent:disabled{opacity:.8}
 :focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 label,legend{font-weight:600;display:block;max-width:66ch}
 input[type=text],textarea{font:inherit;color:var(--fg);background:var(--pn);border:2px solid var(--mu);border-radius:6px;padding:10px 12px;width:100%;margin-top:8px}
@@ -310,7 +310,7 @@ function lost() {
   stopped = true; noDraft(); $('ask').replaceChildren(); $('wait').hidden = false; busy(false);
   $('msg').textContent = 'This page is no longer connected to the assignment. Use the newest page, or double-click START-HERE to continue. Your saved progress is not lost.';
 }
-let timer = 0, answered = 0;
+let timer = 0, answered = 0, heard = Date.now();
 busy(true); $('msg').textContent = 'Connecting to the assignment.';
 async function poll(now) {
   if (stopped) return;
@@ -319,10 +319,10 @@ async function poll(now) {
     const r = await fetch('/api/state', {headers: {'X-CSE216-Key': key}, cache: 'no-store'});
     if (r.status === 403) return lost();
     if (!r.ok) throw new Error(r.status);
-    const s = await r.json(); misses = 0;
+    const s = await r.json(); misses = 0; heard = Date.now();
     // A quick answer goes straight to the next screen. The loader shows only when the wait is longer than half a second.
     if (s.rev !== rev && !sending && !(s.mode === 'busy' && Date.now() - answered < 600)) { rev = s.rev; render(s); }
-  } catch { if (++misses > 5) return lost(); }
+  } catch { if (++misses > 5 && Date.now() - heard > 5000) return lost(); }
   if (!stopped) timer = setTimeout(poll, Date.now() - answered < 1500 ? 150 : 800);
 }
 poll();
