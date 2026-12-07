@@ -168,7 +168,7 @@ function Assert-Prerequisite {
     $e = Get-PrereqError -Folder $Folder -Stage $Stage
     if ($null -eq $e) { return }
     $msg = if ($e.Reason -eq 'RestartNeeded') {
-        "Restart the PC first. After logging in, open admin PowerShell and run: $($e.NextCommand)"
+        "Restart the PC first. After logging in, double-click START-HERE.cmd again, or in admin PowerShell run: $($e.NextCommand)"
     } else {
         "An earlier step is not finished. Run this next: $($e.NextCommand)"
     }

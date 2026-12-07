@@ -52,7 +52,7 @@ Invoke-Step -Folder $folder -Body {
     Complete-RestorePointStage -Folder $folder -Result $r -Acknowledgement $ack
     Write-StepLog $folder ("restorePoint ok=" + $r.Ok)
     Write-ProgressRow 2
-    Write-Para 'The PC now restarts (restart 1 of 3). After you log in, open admin PowerShell in the same folder and run:' 'White'
+    Write-Para 'The PC now restarts (restart 1 of 3). After you log in, double-click START-HERE.cmd again, or in admin PowerShell run:' 'White'
     Write-Host '    .\steps\02-measure.ps1 -Stage Before' -ForegroundColor Cyan
     Write-Para 'Log in straight away after the restart and do not open other apps: step 3 measures the first 5 minutes after start.' 'Yellow'
     [void](Read-TypedAnswer 'Save your work, then type RESTART' @('RESTART'))

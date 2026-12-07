@@ -58,7 +58,7 @@ Invoke-Step -Folder $folder -Body {
         Assert-Prerequisite $folder 'afterReboot1'
         Write-HeaderCard -Step 8 -StudentId $StudentId -ExtraRows @((Format-CardRow 'STATUS' 'Restart needed before measuring'))
         Write-Para 'This is the first start after your changes. Windows does one-off cleanup work on this boot, so it is not measured. The PC restarts once more (restart 3 of 3).' 'White'
-        Write-Para 'After you log in, open admin PowerShell in the same folder and run the same command again:' 'White'
+        Write-Para 'After you log in, double-click START-HERE.cmd again, or in admin PowerShell run:' 'White'
         Write-Host '    .\steps\02-measure.ps1 -Stage After' -ForegroundColor Cyan
         Write-Para 'Log in straight away after the restart and do not open other apps.' 'Yellow'
         Set-StageComplete $folder 'afterReboot1'

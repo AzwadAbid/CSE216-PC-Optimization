@@ -47,6 +47,69 @@ function Set-EdgeBackgroundOff {
     foreach ($n in 'StartupBoostEnabled', 'BackgroundModeEnabled') { New-ItemProperty -Path $Key -Name $n -Value 0 -PropertyType DWord -Force | Out-Null }
 }
 
+function Get-SmartAppControlState {
+    # 'On', 'Evaluation' or 'Off' (also when this Windows does not have it). Read-only.
+    param([string]$Key = 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy')
+    try { $v = [int](Get-ItemProperty -Path $Key -Name VerifiedAndReputablePolicyState -ErrorAction Stop).VerifiedAndReputablePolicyState } catch { return 'Off' }
+    switch ($v) { 1 { return 'On' } 2 { return 'Evaluation' } default { return 'Off' } }
+}
+
+function Get-DebloatArguments {
+    # Smart App Control may depend on Windows usage data, so that one change is left out while it is on or in evaluation.
+    param([string[]]$Parameters, [string]$SmartAppControl)
+    if ($SmartAppControl -eq 'Off') { return $Parameters }
+    return @($Parameters | Where-Object { $_ -ne '-DisableTelemetry' })
+}
+
+$script:ExtraTasks = @(
+    @('\Microsoft\Windows\Feedback\Siuf\', 'DmClient'),
+    @('\Microsoft\Windows\Feedback\Siuf\', 'DmClientOnScenarioDownload'),
+    @('\Microsoft\Windows\Maps\', 'MapsUpdateTask'),
+    @('\Microsoft\Windows\Maps\', 'MapsToastTask')
+)
+
+function Disable-ExtraTasks {
+    # Turns off (never deletes) four Windows tasks by exact name. Returns the names it turned off.
+    $done = @()
+    foreach ($t in $script:ExtraTasks) {
+        try {
+            $x = Get-ScheduledTask -TaskPath $t[0] -TaskName $t[1] -ErrorAction Stop
+            if ([string]$x.State -eq 'Disabled') { continue }
+            Disable-ScheduledTask -TaskPath $t[0] -TaskName $t[1] -ErrorAction Stop | Out-Null
+            $done += $t[1]
+        } catch { }
+    }
+    return $done
+}
+
+function Test-AdobeUpdateTask {
+    param($Task)
+    foreach ($a in @($Task.Actions)) {
+        $p = if ($a) { $a.PSObject.Properties['Execute'] } else { $null }
+        if ($p -and [string]$p.Value -match '(^|\\)AdobeARM\.exe"?\s*$') { return $true }
+    }
+    return $false
+}
+
+function Remove-AdobeUpdateTasks {
+    # Removes the scheduled tasks that start Adobe's updater. Each task is saved as XML first (Task Scheduler > Import Task puts it back).
+    param([Parameter(Mandatory)][string]$BackupFolder, [object[]]$Tasks)
+    if (-not $PSBoundParameters.ContainsKey('Tasks')) { $Tasks = @(Get-ScheduledTask -ErrorAction SilentlyContinue) }
+    $done = @()
+    foreach ($t in @($Tasks | Where-Object { Test-AdobeUpdateTask $_ })) {
+        try {
+            $xml = Export-ScheduledTask -TaskPath $t.TaskPath -TaskName $t.TaskName -ErrorAction Stop
+            if (-not $xml) { continue }
+            New-Item -ItemType Directory -Force $BackupFolder | Out-Null
+            $file = Join-Path $BackupFolder ((($t.TaskName -replace '[^A-Za-z0-9 _-]', '_')) + '.xml')
+            [IO.File]::WriteAllText($file, [string]$xml, [Text.Encoding]::Unicode)
+            Unregister-ScheduledTask -TaskPath $t.TaskPath -TaskName $t.TaskName -Confirm:$false -ErrorAction Stop
+            $done += $t.TaskName
+        } catch { }
+    }
+    return $done
+}
+
 function Test-DebloatApplied {
     # Spot-check two settings from the list (file extensions shown, Bing search off).
     try {
@@ -60,6 +123,10 @@ function Invoke-DebloatStep {
     $p = Get-Content -Raw -Encoding UTF8 $ParamsPath | ConvertFrom-Json
     $args0 = @($p.parameters | ForEach-Object { [string]$_ })
     if ($args0 -contains '-RunDefaults' -or $args0 -contains '-RunDefaultsLite' -or $args0 -contains '-CreateRestorePoint') { throw 'The parameter list is not the signed-off list.' }
+    $sac = Get-SmartAppControlState
+    $args0 = @(Get-DebloatArguments -Parameters $args0 -SmartAppControl $sac)
+    $skipTelemetry = ($sac -ne 'Off')
+    $extra = [ordered]@{}
     $sub = Get-Substage -Folder $Folder -Stage 'debloat'
     $dataPath = Join-Path $Folder 'data\debloat.json'
 
@@ -68,8 +135,12 @@ function Invoke-DebloatStep {
         Write-Host $p.commit.Substring(0, 7) -NoNewline -ForegroundColor White
         Write-Host ') will make exactly these changes:' -ForegroundColor Gray
         Write-Host ''
-        foreach ($h in $p.humanList) { Write-Host ('    ' + $h) -ForegroundColor White }
+        foreach ($h in $p.humanList) {
+            if ($skipTelemetry -and $h -match 'telemetry') { continue }
+            Write-Host ('    ' + $h) -ForegroundColor White
+        }
         Write-Host ''
+        if ($skipTelemetry) { Write-Host '  Smart App Control is active on this PC, so the Windows usage-data settings stay as they are.' -ForegroundColor Gray }
         Write-Host '  Apps that are not installed are skipped. Removed apps can be reinstalled from the Microsoft Store.' -ForegroundColor Gray
         Write-Host '  Not changed: printing, animations, services, Fast Startup, network settings, your files.' -ForegroundColor Gray
         Set-Substage -Folder $Folder -Stage 'debloat' -Value 'shown'
@@ -78,7 +149,7 @@ function Invoke-DebloatStep {
         $before = Get-InstalledAppNames
         $dir = Split-Path $dataPath
         if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
-        $json = [ordered]@{ schemaVersion = 1; commit = $p.commit; parameters = $args0; appsBefore = $before } | ConvertTo-Json -Depth 5
+        $json = [ordered]@{ schemaVersion = 1; commit = $p.commit; parameters = $args0; smartAppControl = $sac; telemetrySkipped = $skipTelemetry; appsBefore = $before } | ConvertTo-Json -Depth 5
         [IO.File]::WriteAllText($dataPath, $json, (New-Object System.Text.UTF8Encoding $false))
         Set-Substage -Folder $Folder -Stage 'debloat' -Value 'confirmed'
         $sub = 'confirmed'
@@ -94,6 +165,8 @@ function Invoke-DebloatStep {
         $code = Invoke-Win11Debloat -Arguments $args0 -LogPath (Join-Path $lo 'win11debloat.log')
         if ($code -ne 0) { throw "Win11Debloat stopped with exit code $code. Run the same command again; if it fails twice, reply on the Classroom assignment." }
         Set-EdgeBackgroundOff
+        $extra['tasksDisabled'] = @(Disable-ExtraTasks)
+        $extra['adobeTasksRemoved'] = @(Remove-AdobeUpdateTasks -BackupFolder (Join-Path $lo 'adobe-tasks'))
         Set-Substage -Folder $Folder -Stage 'debloat' -Value 'ran'
         $sub = 'ran'
     }
@@ -101,6 +174,7 @@ function Invoke-DebloatStep {
     $after = Get-InstalledAppNames
     $d = [ordered]@{ schemaVersion = 1 }
     if (Test-Path $dataPath) { $old = Get-Content -Raw -Encoding UTF8 $dataPath | ConvertFrom-Json; foreach ($pp in $old.PSObject.Properties) { $d[$pp.Name] = $pp.Value } }
+    foreach ($k in @($extra.Keys)) { $d[$k] = $extra[$k] }
     $d['appsAfter'] = $after
     $d['removed'] = @($d['appsBefore'] | Where-Object { $after -notcontains $_ })
     $d['verified'] = [bool](Test-DebloatApplied)
@@ -108,6 +182,6 @@ function Invoke-DebloatStep {
     if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
     [IO.File]::WriteAllText($dataPath, ($d | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding $false))
     Set-Substage -Folder $Folder -Stage 'debloat' -Value 'verified'
-    Set-StageComplete -Folder $Folder -Stage 'debloat' -Data @{ commit = $p.commit; removedCount = @($d['removed']).Count; verified = $d['verified'] }
+    Set-StageComplete -Folder $Folder -Stage 'debloat' -Data @{ commit = $p.commit; removedCount = @($d['removed']).Count; verified = $d['verified']; telemetrySkipped = $skipTelemetry }
     return [pscustomobject]@{ Removed = @($d['removed']); Verified = $d['verified'] }
 }

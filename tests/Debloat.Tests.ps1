@@ -21,6 +21,9 @@ BeforeAll {
         $script:args = $null
         Mock Invoke-Win11Debloat { param($Arguments, $LogPath) $script:args = $Arguments; 0 }
         Mock Set-EdgeBackgroundOff { }
+        Mock Get-SmartAppControlState { 'Off' }
+        Mock Disable-ExtraTasks { @() }
+        Mock Remove-AdobeUpdateTasks { @() }
     }
 }
 
@@ -63,6 +66,30 @@ Describe 'Invoke-DebloatStep' {
         $p.BackgroundModeEnabled | Should -Be 0
         (Get-Item $k).ValueCount | Should -Be 2
     }
+    It 'leaves usage data alone when Smart App Control is <state>, and records it' -TestCases @(@{ state = 'On' }, @{ state = 'Evaluation' }) {
+        param($state)
+        $script:sac = $state
+        Mock Get-SmartAppControlState { $script:sac }
+        $f = New-TestFolder
+        Invoke-DebloatStep -Folder $f -ParamsPath $script:paramsPath
+        $script:args | Should -Not -Contain '-DisableTelemetry'
+        $script:args.Count | Should -Be ($script:params.parameters.Count - 1)
+        Should -Invoke Write-Host -Times 0 -Exactly -ParameterFilter { $Object -match 'telemetry' }
+        $d = Get-Content -Raw (Join-Path $f 'data\debloat.json') | ConvertFrom-Json
+        $d.smartAppControl | Should -Be $state
+        $d.telemetrySkipped | Should -BeTrue
+        $d.parameters | Should -Not -Contain '-DisableTelemetry'
+    }
+    It 'runs the extra task clean-up once and records what it changed' {
+        Mock Disable-ExtraTasks { @('DmClient') }
+        Mock Remove-AdobeUpdateTasks { @('Adobe Acrobat Update Task') }
+        $f = New-TestFolder
+        Invoke-DebloatStep -Folder $f -ParamsPath $script:paramsPath
+        $d = Get-Content -Raw (Join-Path $f 'data\debloat.json') | ConvertFrom-Json
+        $d.tasksDisabled | Should -Be 'DmClient'
+        $d.adobeTasksRemoved | Should -Be 'Adobe Acrobat Update Task'
+        Should -Invoke Remove-AdobeUpdateTasks -Times 1 -Exactly -ParameterFilter { $BackupFolder -like '*local-only\adobe-tasks' }
+    }
     It 're-verifies the hash right before execution' {
         $f = New-TestFolder
         Invoke-DebloatStep -Folder $f -ParamsPath $script:paramsPath
@@ -97,7 +124,70 @@ Describe 'Invoke-DebloatStep' {
     }
 }
 
+Describe 'Extra task clean-up' {
+    It 'turns off only the four named tasks, by exact path' {
+        $script:off = @()
+        Mock Get-ScheduledTask { [pscustomobject]@{ TaskName = $TaskName; TaskPath = $TaskPath; State = 'Ready' } }
+        Mock Disable-ScheduledTask { $script:off += "$TaskPath$TaskName" }
+        $r = @(Disable-ExtraTasks)
+        $script:off | Should -Be @('\Microsoft\Windows\Feedback\Siuf\DmClient', '\Microsoft\Windows\Feedback\Siuf\DmClientOnScenarioDownload', '\Microsoft\Windows\Maps\MapsUpdateTask', '\Microsoft\Windows\Maps\MapsToastTask')
+        $r.Count | Should -Be 4
+    }
+    It 'a task that is missing or cannot be changed does not stop the step' {
+        Mock Get-ScheduledTask { if ($TaskName -like 'Maps*') { throw 'not found' }; [pscustomobject]@{ TaskName = $TaskName; TaskPath = $TaskPath; State = 'Ready' } }
+        Mock Disable-ScheduledTask { throw 'denied' }
+        @(Disable-ExtraTasks).Count | Should -Be 0
+    }
+    Context 'with a real scheduled task' {
+        BeforeAll {
+            $script:tp = '\CSE216Test' + (Get-Random) + '\'
+            $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+            $script:canTask = $admin
+            if ($admin) {
+                $t = New-ScheduledTaskTrigger -Once -At (Get-Date).AddYears(5)
+                Register-ScheduledTask -TaskPath $script:tp -TaskName 'Adobe Acrobat Update Task' -Trigger $t -Action (New-ScheduledTaskAction -Execute 'C:\Program Files (x86)\Common Files\Adobe\ARM\1.0\AdobeARM.exe') | Out-Null
+                Register-ScheduledTask -TaskPath $script:tp -TaskName 'Adobe Other' -Trigger $t -Action (New-ScheduledTaskAction -Execute 'C:\x\other.exe') | Out-Null
+            }
+        }
+        AfterAll {
+            if ($script:canTask) {
+                Get-ScheduledTask -TaskPath $script:tp -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false
+                $s = New-Object -ComObject Schedule.Service; $s.Connect(); $s.GetFolder('\').DeleteFolder($script:tp.Trim('\'), 0)
+            }
+        }
+        It 'removes only the Adobe updater and saves a copy that can be imported again' {
+            if (-not $script:canTask) { Set-ItResult -Skipped -Because 'not admin'; return }
+            $b = Join-Path $TestDrive 'adobe'
+            $all = @(Get-ScheduledTask -TaskPath $script:tp)
+            @(Remove-AdobeUpdateTasks -BackupFolder $b -Tasks $all) | Should -Be 'Adobe Acrobat Update Task'
+            @(Get-ScheduledTask -TaskPath $script:tp).TaskName | Should -Be 'Adobe Other'
+            $xml = Get-Content -Raw (Get-ChildItem $b -Filter *.xml).FullName
+            Register-ScheduledTask -TaskPath $script:tp -TaskName 'Adobe Acrobat Update Task' -Xml $xml | Out-Null
+            @(Get-ScheduledTask -TaskPath $script:tp).Count | Should -Be 2
+        }
+    }
+    It 'keeps the Adobe task when its copy cannot be saved' {
+        Mock Export-ScheduledTask { throw 'no' }
+        Mock Unregister-ScheduledTask { }
+        $t = [pscustomobject]@{ TaskName = 'Adobe Acrobat Update Task'; TaskPath = '\'; Actions = @([pscustomobject]@{ Execute = 'C:\a\AdobeARM.exe' }) }
+        @(Remove-AdobeUpdateTasks -BackupFolder (Join-Path $TestDrive 'a2') -Tasks @($t)).Count | Should -Be 0
+        Should -Invoke Unregister-ScheduledTask -Times 0 -Exactly
+    }
+    It 'reads Smart App Control as <want> for value <v>' -TestCases @(@{ v = 0; want = 'Off' }, @{ v = 1; want = 'On' }, @{ v = 2; want = 'Evaluation' }) {
+        param($v, $want)
+        $k = "TestRegistry:\ci$(Get-Random)"; New-Item $k | Out-Null
+        New-ItemProperty $k -Name VerifiedAndReputablePolicyState -Value $v -PropertyType DWord | Out-Null
+        Get-SmartAppControlState -Key $k | Should -Be $want
+    }
+    It 'a PC without Smart App Control reads as Off' { Get-SmartAppControlState -Key 'TestRegistry:\missing' | Should -Be 'Off' }
+}
+
 Describe 'Signed-off parameter list' {
+    It 'covers AI in Edge, Paint and Notepad, Recall screenshots, the tasks and the Adobe updater' {
+        foreach ($p in '-DisableEdgeAI', '-DisablePaintAI', '-DisableNotepadAI', '-DisableRecall') { $script:params.parameters | Should -Contain $p }
+        $h = $script:params.humanList -join '|'
+        foreach ($x in 'delete its saved screenshots', 'eight Windows usage-data tasks', 'feedback and maps tasks', 'Adobe Reader') { $h | Should -Match $x }
+    }
     It 'params file contains no excluded item' {
         ($script:params.humanList -join ' ') | Should -Not -Match 'Spooler|Printer|Printing|Fax|Hibernat|Fast Startup|Animation|Visual effect|Restore point'
         $script:params.parameters | Should -Not -Contain '-DisableFastStartup'
@@ -106,6 +196,6 @@ Describe 'Signed-off parameter list' {
     }
     It 'keeps apps that hold the student''s own data' {
         $apps = ($script:params.parameters[[array]::IndexOf($script:params.parameters, '-Apps') + 1]) -split ','
-        foreach ($k in 'Microsoft.MicrosoftStickyNotes', 'Microsoft.Office.OneNote', 'MSTeams', 'SpotifyAB.SpotifyMusic') { $apps | Should -Not -Contain $k }
+        foreach ($k in 'Microsoft.MicrosoftStickyNotes', 'Microsoft.Office.OneNote', 'MSTeams', 'SpotifyAB.SpotifyMusic', 'Microsoft.WindowsSoundRecorder') { $apps | Should -Not -Contain $k }
     }
 }

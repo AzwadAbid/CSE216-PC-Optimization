@@ -10,7 +10,7 @@
     "CurrentUser",
     "-RemoveApps",
     "-Apps",
-    "Clipchamp.Clipchamp,Microsoft.3DBuilder,Microsoft.549981C3F5F10,Microsoft.BingFinance,Microsoft.BingFoodAndDrink,Microsoft.BingHealthAndFitness,Microsoft.BingNews,Microsoft.BingSports,Microsoft.BingTranslator,Microsoft.BingTravel,Microsoft.BingWeather,XP9CXNGPPJ97XX,Microsoft.Windows.AIHub,Microsoft.PCManager,Microsoft.MicrosoftPCManager,Microsoft.Getstarted,Microsoft.Messaging,Microsoft.Microsoft3DViewer,Microsoft.MicrosoftOfficeHub,Microsoft.MicrosoftPowerBIForWindows,Microsoft.MicrosoftSolitaireCollection,Microsoft.MixedReality.Portal,Microsoft.NetworkSpeedTest,Microsoft.Office.Sway,Microsoft.OneConnect,Microsoft.Print3D,Microsoft.PowerAutomateDesktop,Microsoft.SkypeApp,Microsoft.Windows.DevHome,Microsoft.WindowsAlarms,Microsoft.WindowsFeedbackHub,Microsoft.WindowsMaps,Microsoft.WindowsSoundRecorder,Microsoft.XboxApp,Microsoft.ZuneVideo,MicrosoftCorporationII.MicrosoftFamily,MicrosoftCorporationII.QuickAssist,ACGMediaPlayer,ActiproSoftwareLLC,AdobeSystemsIncorporated.AdobePhotoshopExpress,Amazon.com.Amazon,Asphalt8Airborne,AutodeskSketchBook,CaesarsSlotsFreeCasino,COOKINGFEVER,CyberLinkMediaSuiteEssentials,DisneyMagicKingdoms,DrawboardPDF,Duolingo-LearnLanguagesforFree,FACEBOOK.FACEBOOK,FarmVille2CountryEscape,Flipboard,HiddenCity,iHeartRadio,Facebook.Instagram,king.com.BubbleWitch3Saga,king.com.CandyCrushSaga,king.com.CandyCrushSodaSaga,LinkedInforWindows,MarchofEmpires,NYTCrossword,OneCalendar,PandoraMediaInc,PhototasticCollage,PicsArt-PhotoStudio,PolarrPhotoEditorAcademicEdition,flaregamesGmbH.RoyalRevolt,Sidia.LiveWallpaper,SlingTV,BytedancePte.Ltd.TikTok,TuneInRadio,WinZipUniversal",
+    "Clipchamp.Clipchamp,Microsoft.3DBuilder,Microsoft.549981C3F5F10,Microsoft.BingFinance,Microsoft.BingFoodAndDrink,Microsoft.BingHealthAndFitness,Microsoft.BingNews,Microsoft.BingSports,Microsoft.BingTranslator,Microsoft.BingTravel,Microsoft.BingWeather,XP9CXNGPPJ97XX,Microsoft.Windows.AIHub,Microsoft.PCManager,Microsoft.MicrosoftPCManager,Microsoft.Getstarted,Microsoft.Messaging,Microsoft.Microsoft3DViewer,Microsoft.MicrosoftOfficeHub,Microsoft.MicrosoftPowerBIForWindows,Microsoft.MicrosoftSolitaireCollection,Microsoft.MixedReality.Portal,Microsoft.NetworkSpeedTest,Microsoft.Office.Sway,Microsoft.OneConnect,Microsoft.Print3D,Microsoft.PowerAutomateDesktop,Microsoft.SkypeApp,Microsoft.Windows.DevHome,Microsoft.WindowsAlarms,Microsoft.WindowsFeedbackHub,Microsoft.WindowsMaps,Microsoft.XboxApp,Microsoft.ZuneVideo,MicrosoftCorporationII.MicrosoftFamily,MicrosoftCorporationII.QuickAssist,ACGMediaPlayer,ActiproSoftwareLLC,AdobeSystemsIncorporated.AdobePhotoshopExpress,Amazon.com.Amazon,Asphalt8Airborne,AutodeskSketchBook,CaesarsSlotsFreeCasino,COOKINGFEVER,CyberLinkMediaSuiteEssentials,DisneyMagicKingdoms,DrawboardPDF,Duolingo-LearnLanguagesforFree,FACEBOOK.FACEBOOK,FarmVille2CountryEscape,Flipboard,HiddenCity,iHeartRadio,Facebook.Instagram,king.com.BubbleWitch3Saga,king.com.CandyCrushSaga,king.com.CandyCrushSodaSaga,LinkedInforWindows,MarchofEmpires,NYTCrossword,OneCalendar,PandoraMediaInc,PhototasticCollage,PicsArt-PhotoStudio,PolarrPhotoEditorAcademicEdition,flaregamesGmbH.RoyalRevolt,Sidia.LiveWallpaper,SlingTV,BytedancePte.Ltd.TikTok,TuneInRadio,WinZipUniversal",
     "-DisableTelemetry",
     "-DisableSuggestions",
     "-DisableEdgeAds",
@@ -24,7 +24,10 @@
     "-ShowKnownFileExt",
     "-Hide3dObjects",
     "-DisableDVR",
-    "-DisableDeliveryOptimization"
+    "-DisableDeliveryOptimization",
+    "-DisableEdgeAI",
+    "-DisablePaintAI",
+    "-DisableNotepadAI"
   ],
   "humanList": [
     "Removes app (if installed): Microsoft Clipchamp",
@@ -58,7 +61,6 @@
     "Removes app (if installed): Clock",
     "Removes app (if installed): Feedback Hub",
     "Removes app (if installed): Maps",
-    "Removes app (if installed): Sound Recorder",
     "Removes app (if installed): Xbox Console Companion",
     "Removes app (if installed): Movies & TV",
     "Removes app (if installed): Family",
@@ -98,13 +100,13 @@
     "Removes app (if installed): TikTok",
     "Removes app (if installed): TuneIn Radio",
     "Removes app (if installed): WinZip Universal",
-    "Changes setting: Disable telemetry, tracking & targeted ads",
+    "Changes setting: Disable telemetry, tracking & targeted ads, and turn off eight Windows usage-data tasks",
     "Changes setting: Disable tips, tricks & suggested content throughout Windows",
     "Changes setting: Disable ads, suggestions and newsfeed in Edge",
     "Changes setting: Disable tips & tricks on the lock screen",
     "Changes setting: Disable Bing web search & Copilot integration in search",
     "Changes setting: Disable Microsoft Copilot",
-    "Changes setting: Disable Windows Recall",
+    "Changes setting: Disable Windows Recall and delete its saved screenshots",
     "Changes setting: Disable Click To Do, AI text & image analysis",
     "Changes setting: Disable widgets on the taskbar & lock screen",
     "Changes setting: Hide Chat (meet now) icon on the taskbar",
@@ -112,9 +114,16 @@
     "Changes setting: Hide '3D objects' folder under 'This PC'",
     "Changes setting: Disable Xbox game/screen recording",
     "Changes setting: Disable sharing downloaded updates with other PCs",
-    "Changes setting: Stop Microsoft Edge running in the background and starting early at sign-in (Edge stays installed)"
+    "Changes setting: Stop Microsoft Edge running in the background and starting early at sign-in (Edge stays installed)",
+    "Changes setting: Disable AI features in Microsoft Edge, Paint and Notepad (the apps stay installed)",
+    "Changes setting: Turn off four Windows feedback and maps tasks",
+    "Removes scheduled task (if present): the updater of Adobe Reader/Acrobat (the program stays; a copy of the task is saved)"
   ],
   "excluded": [
+    {
+      "item": "Microsoft.WindowsSoundRecorder",
+      "reason": "recordings stored in the app could be deleted"
+    },
     {
       "item": "CreateRestorePoint",
       "reason": "Win11Debloat's own restore point (ours already exists)"

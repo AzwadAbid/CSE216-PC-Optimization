@@ -25,7 +25,7 @@ Invoke-Step -Folder $folder -Body {
     Set-StageComplete $folder 'predict' -Data @{ words = (Get-WordCount $r.Sections['PREDICTION']); savedUtc = (Get-Item $p).LastWriteTimeUtc.ToString('yyyy-MM-ddTHH:mm:ssZ') }
     Write-StepLog $folder 'predict complete'
     Write-ProgressRow 7
-    Write-Para 'The PC now restarts (restart 2 of 3). After you log in, open admin PowerShell in the same folder and run:' 'White'
+    Write-Para 'The PC now restarts (restart 2 of 3). After you log in, double-click START-HERE.cmd again, or in admin PowerShell run:' 'White'
     Write-Host '    .\steps\02-measure.ps1 -Stage After' -ForegroundColor Cyan
     Write-Para 'That first run restarts the PC once more by itself; then run the same line again to measure.' 'White'
     [void](Read-TypedAnswer 'Save your work, then type RESTART' @('RESTART'))

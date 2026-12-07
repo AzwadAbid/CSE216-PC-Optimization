@@ -19,7 +19,14 @@ Describe 'Repo rules' {
     It 'never disables Defender or Smart App Control' {
         $src = $script:ps1 | Where-Object { $_.Name -notlike '*.Tests.ps1' }
         if (-not $src) { Set-ItResult -Skipped -Because 'no scripts yet'; return }
-        Select-String -Path $src.FullName -Pattern 'Set-MpPreference|DisableRealtimeMonitoring|VerifiedAndReputablePolicyState' | Should -BeNullOrEmpty
+        Select-String -Path $src.FullName -Pattern 'Set-MpPreference|DisableRealtimeMonitoring' | Should -BeNullOrEmpty
+    }
+    It 'reads the Smart App Control state in one place and never writes it' {
+        $src = $script:ps1 | Where-Object { $_.Name -notlike '*.Tests.ps1' }
+        $hits = @(Select-String -Path $src.FullName -Pattern 'VerifiedAndReputablePolicyState')
+        $hits.Count | Should -Be 1
+        $hits[0].Line | Should -Match 'Get-ItemProperty'
+        $hits[0].Line | Should -Not -Match 'Set-|New-|Remove-|reg(\.exe)? '
     }
     It 'every script parses without errors' {
         $bad = foreach ($f in $script:ps1) {
