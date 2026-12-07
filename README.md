@@ -26,6 +26,7 @@ Download the release ZIP from the Classroom link, right-click it, **Extract All*
 ```
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Run-Assignment.ps1
 ```
+Or open the extracted folder, right-click `Run-Assignment.ps1`, choose **Run with PowerShell**, and choose **Yes** when Windows asks for permission. The window stays open until you press Enter.
 
 **Path B (one step at a time; same result):**
 ```
