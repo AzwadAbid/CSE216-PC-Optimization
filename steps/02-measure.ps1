@@ -62,6 +62,7 @@ Invoke-Step -Folder $folder -Body {
         Write-Host '    .\steps\02-measure.ps1 -Stage After' -ForegroundColor Cyan
         Write-Para 'Log in straight away after the restart and do not open other apps.' 'Yellow'
         Set-StageComplete $folder 'afterReboot1'
+        Set-PageScreen 5 'Restart once more (3 of 3)' 'read' @('This was the first start after your changes. Windows does one-off work on this start, so it is not measured.') @((New-PageBlock steps -Rows @('Click Restart the PC now.', 'Log in straight away. Do not open anything else.', 'Double-click START-HERE and choose Yes.', 'Leave the PC alone for about 15 minutes. This page opens again when it needs you.')))
         [void](Read-TypedAnswer 'Type RESTART to restart now' @('RESTART'))
         Restart-Computer -Force
         return
@@ -70,6 +71,7 @@ Invoke-Step -Folder $folder -Body {
     Assert-Prerequisite $folder $key
     if ((Get-PowerState) -eq 'Battery') {
         Write-Stamp -Kind STOP -Text 'The laptop is on battery. Plug in the charger, restart the PC, and run the same command again.'
+        (Get-PageTable).Stop = 'The laptop is on battery. Plug in the charger, then try again.'
         exit 1
     }
     if (-not (Test-FreshBoot)) {
@@ -77,11 +79,13 @@ Invoke-Step -Folder $folder -Body {
         Write-Stamp -Kind NOTE -Text ('The PC has been on for {0}. Measuring needs a fresh start.' -f (Format-MinSec (Get-UptimeSeconds)))
         Write-Para 'Step 3 and step 8 measure the first 5 minutes after the PC starts, so the PC must restart now. Nothing is measured on this boot. (This also happens if you shut down and started again, because Windows Fast Startup resumes the old session.)' 'White' 11
         Write-Para "After you log in, run the same command again straight away: .\steps\02-measure.ps1 -Stage $Stage" 'White' 11
+        Set-PageScreen $(if ($Stage -eq 'Before') { 2 } else { 6 }) 'Restart the PC to measure it' 'read' @('The PC has been on too long to measure its first 5 minutes. Nothing was measured yet. Use Restart, not Shut down.') @((New-PageBlock steps -Rows @('Save your work and close all other apps.', 'Click Restart the PC now.', 'Log in straight away. Do not open anything else.', 'Double-click START-HERE and choose Yes.', 'Leave the PC alone. This page opens again when it needs you.')))
         [void](Read-TypedAnswer 'Type RESTART to restart now' @('RESTART'))
         Restart-Computer -Force
         return
     }
 
+    Close-Page 'Measuring is starting. Leave the PC alone. You can close this page; a new one opens when it needs you.'
     $login = Get-LoginOffset
     $script:bootRow = 'Fresh boot ' + (Get-Dot) + ' logged in ' + $(if ($null -ne $login) { (Format-MinSec $login) + ' after start' } else { 'time unknown' })
     $script:rows['a'] = 'RUNNING'

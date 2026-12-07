@@ -20,9 +20,12 @@ function Resolve-StudentId {
         $saved = (Get-Content -Raw -Encoding UTF8 $f).Trim()
         if (Test-StudentId $saved) { return $saved }
     }
+    $bad = ''
     while (-not (Test-StudentId $StudentId)) {
+        Set-PageScreen 1 'Welcome' 'read' @('You will measure your PC, clean it up, and measure it again. This page guides you through every step.', 'Allow 1 to 1.5 hours. You can stop and continue later. Back up your coursework first, and keep a laptop plugged in.')
         if ($StudentId) { Write-Host '  A student ID is exactly 7 digits, for example 2210345.' -ForegroundColor Yellow }
-        $StudentId = Read-TypedAnswer 'Type your 7-digit student ID'
+        $StudentId = Read-TypedAnswer 'Type your 7-digit student ID' -Page @{ Label = 'Your 7-digit student ID'; Hint = 'For example 2210345'; Pattern = '^[0-9]{7}$'; Error = $bad }
+        $bad = 'A student ID is exactly 7 digits.'
     }
     New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null
     Write-Utf8File -Path $f -Text $StudentId
@@ -76,11 +79,13 @@ function Invoke-Step {
         if ($e.FullyQualifiedErrorId -like 'PrereqMissing*') {
             Write-Stamp -Kind NOTE -Text 'This step cannot run yet.'
             Write-Para $e.Exception.Message 'White' 11
+            (Get-PageTable).Stop = [string]$e.Exception.Message
             exit 2
         }
         Write-Host ''
         Write-Stamp -Kind STOP -Text 'The step stopped because of an error.'
         Write-Para ([string]$e.Exception.Message) 'White' 11
+        (Get-PageTable).Stop = [string]$e.Exception.Message
         Write-Para 'Nothing more was changed. Fix the problem above if you can, then run the same command again. If it keeps happening, reply on the Classroom assignment with a photo of this screen.' 'Gray' 11
         Write-StepLog -Folder $Folder -Text ("ERROR " + $e.Exception.Message + " @ " + $e.InvocationInfo.PositionMessage)
         exit 1

@@ -15,11 +15,11 @@ BeforeAll {
         param([string]$Dir, [string[]]$Before = @())
         $savedProfile = $env:USERPROFILE; $savedAnswers = $env:CSE216_TEST_ANSWERS
         try {
-            $env:USERPROFILE = Join-Path $Dir 'profile'; $env:CSE216_TEST_ANSWERS = $null
+            $env:USERPROFILE = Join-Path $Dir 'profile'; $env:CSE216_TEST_ANSWERS = $null; $env:CSE216_PAGE = '0'
             $cmd = ($Before + "& '$Dir\Run-Assignment.ps1'; exit `$LASTEXITCODE") -join '; '
             $out = '' | & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command $cmd 2>&1 | Out-String
             return [pscustomobject]@{ Out = $out; Code = $LASTEXITCODE }
-        } finally { $env:USERPROFILE = $savedProfile; $env:CSE216_TEST_ANSWERS = $savedAnswers }
+        } finally { $env:USERPROFILE = $savedProfile; $env:CSE216_TEST_ANSWERS = $savedAnswers; $env:CSE216_PAGE = $null }
     }
 }
 
@@ -67,11 +67,11 @@ Describe 'START-HERE.cmd' {
     It 'starts the script although the script policy is Restricted' {
         $d = New-ReleaseCopy 'cmd (1) & x' 'function Test-IsAdmin { $true }; function Invoke-Assignment { Write-Host "STEP RAN"; return 0 }'
         Copy-Item (Join-Path $script:root 'START-HERE.cmd') $d
-        $savedProfile = $env:USERPROFILE; $savedPolicy = $env:PSExecutionPolicyPreference; $savedAnswers = $env:CSE216_TEST_ANSWERS
+        $savedProfile = $env:USERPROFILE; $savedPolicy = $env:PSExecutionPolicyPreference; $savedAnswers = $env:CSE216_TEST_ANSWERS; $savedPage = $env:CSE216_PAGE
         try {
-            $env:USERPROFILE = Join-Path $d 'profile'; $env:PSExecutionPolicyPreference = 'Restricted'; $env:CSE216_TEST_ANSWERS = $null
+            $env:USERPROFILE = Join-Path $d 'profile'; $env:PSExecutionPolicyPreference = 'Restricted'; $env:CSE216_TEST_ANSWERS = $null; $env:CSE216_PAGE = '0'
             $out = '' | & (Join-Path $d 'START-HERE.cmd') 2>&1 | Out-String
-        } finally { $env:USERPROFILE = $savedProfile; $env:PSExecutionPolicyPreference = $savedPolicy; $env:CSE216_TEST_ANSWERS = $savedAnswers }
+        } finally { $env:USERPROFILE = $savedProfile; $env:PSExecutionPolicyPreference = $savedPolicy; $env:CSE216_TEST_ANSWERS = $savedAnswers; $env:CSE216_PAGE = $savedPage }
         $out | Should -Match '(?s)STEP RAN.*Press Enter to close'
     }
     It 'opened inside the ZIP: says Extract All and waits' {

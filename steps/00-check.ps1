@@ -26,6 +26,7 @@ Invoke-Step -Folder $folder -Body {
     )
     Write-ReadOnlyBanner 'CHECKS'
 
+    Set-PageScreen 1 'Checking your PC' 'read' @('Nothing is changed in this step.')
     $report = @(Get-EligibilityReport)
     $stop = $false
     foreach ($c in $report) {
@@ -33,7 +34,11 @@ Invoke-Step -Folder $folder -Body {
         Write-Stamp -Kind $c.Result -Text $text
         if ($c.Result -eq 'STOP') { $stop = $true; Write-Para $c.Fix 'Yellow' 11 }
     }
+    $checkRows = @($report | ForEach-Object { , @($_.Result, $_.Name, $(if ($_.Result -eq 'STOP') { "$($_.Detail) $($_.Fix)" } else { [string]$_.Detail })) })
+    $checkBlocks = @((New-PageBlock fields -Rows @(, @('Release code', "$($rel.Tag) $d $short"))), (New-PageBlock checks -Rows $checkRows))
+    Set-PageScreen 1 'Checking your PC' 'read' @('Compare the release code with the one on Classroom. They must match.') $checkBlocks
     if ($stop) {
+        (Get-PageTable).Stop = 'This PC is not ready yet. Nothing was changed. Fix the items marked Stop, then try again.'
         Write-Host ''
         Write-Para 'Nothing was changed. Fix the items marked STOP, then run the same command again.' 'White'
         Write-StepLog $folder 'check stopped'
@@ -44,7 +49,7 @@ Invoke-Step -Folder $folder -Body {
     switch ($bl) {
         'On' {
             Write-Stamp -Kind NOTE -Text 'BitLocker is on. Save your recovery key before continuing:' -More @('account.microsoft.com/devices/recoverykey')
-            [void](Read-TypedAnswer 'Type SAVED when your recovery key is saved' @('SAVED'))
+            [void](Read-TypedAnswer 'Type SAVED when your recovery key is saved' @('SAVED') -Page @{ Label = 'Your drive is encrypted (BitLocker). Before you continue, open account.microsoft.com/devices/recoverykey and save the recovery key for this PC somewhere else, such as your phone.' })
         }
         'WaitingForActivation' {
             Write-Stamp -Kind NOTE -Text 'Device encryption is waiting for activation.' -More @('No recovery key exists yet, so there is nothing to save. Continuing.')
@@ -57,6 +62,7 @@ Invoke-Step -Folder $folder -Body {
 
     $preinstalled = Test-GeekbenchInstalled
     Write-Host '  ....     Downloading and checking tools (this can take a few minutes)' -ForegroundColor DarkGray
+    Set-PageBusy 'Downloading and checking the tools. This can take a few minutes.'
     $null = Save-PinnedTool -Name Win11Debloat
     $null = Save-PinnedTool -Name Geekbench
     Write-Stamp -Kind OK -Text ("{0,-22}Win11Debloat {1} {2} Geekbench {3}" -f 'Downloads verified', $script:Win11DebloatCommit.Substring(0, 7), $d, $script:GeekbenchVersion)
@@ -71,6 +77,7 @@ Invoke-Step -Folder $folder -Body {
         languageMode          = (Get-LanguageMode)
     }
     Write-StepLog $folder 'check complete'
+    Set-PageScreen 1 'Your PC is ready' 'change' @('Compare the release code with the one on Classroom. They must match.', 'Next, Windows saves a restore point, so you can undo the changes later. This turns on System Protection. Then the PC restarts.') $checkBlocks
     Write-ProgressRow 1
     Write-NextCommand '.\steps\01-restore-point.ps1' 'Step 1 is complete. Step 2 creates a restore point and then restarts the PC. Save your work and close other apps first.'
 }

@@ -40,6 +40,20 @@ Invoke-Step -Folder $folder -Body {
         foreach ($x in ($ml | Select-Object -Skip 1)) { Write-Host ('             ' + $x) -ForegroundColor White }
         Write-ProgressRow 9
         Write-Para 'Open report.html (double-click it in your working folder) to see every measurement and the process table you need for Q1.' 'White'
+        while (Test-PageMode) {
+            $rr = @(Format-ResultRows -Diff $diff | Where-Object { $_.Length -gt 24 -and $_ -match '^(Idle RAM|Running proc|Startup apps|Boot load|Geekbench multi)' } | ForEach-Object { $x = $_.PadRight(72); , @($x.Substring(0, 24).Trim(), $x.Substring(24, 10).Trim(), $x.Substring(34, 10).Trim(), $x.Substring(44, 11).Trim(), $x.Substring(57).Trim()) })
+            $blocks = @((New-PageBlock table -Title 'Your results' -Head @('Measurement', 'Before', 'After', 'Change', 'Normal range') -Rows $rr))
+            if ($diff.printing.affected) { $blocks += New-PageBlock note -Text 'Printing may be affected. Start the Print Spooler service (services.msc), or use System Restore.' }
+            Set-PageScreen 6 'Your results' 'read' @('A change smaller than the normal range is not a real change.', $script:NoMarksSentence, 'Open your full report now and keep it open. You need its process table for the questions on the next screen.') $blocks
+            $a = Read-PageTyped 'Results' @('OPEN', 'NEXT') -Page @{ OPEN = 'Open my full report'; NEXT = 'Answer the questions' }
+            if ($null -eq $a) { break }
+            if ($a -eq 'OPEN') { Open-PageInBrowser ('"{0}"' -f (Join-Path $folder 'report.html')); continue }
+            $st = Join-Path $folder 'data\startup.json'; $ch = @()
+            if (Test-Path $st) { $ch = @((Get-Content -Raw -Encoding UTF8 $st | ConvertFrom-Json).changed | Where-Object { $_ } | ForEach-Object { "$($_.Name): $($_.Change)" }) }
+            $blocks = if ($ch.Count) { @((New-PageBlock list -Title 'Startup apps you changed' -Rows $ch)) } else { @() }
+            Set-PageScreen 6 'Answer the questions' 'choose' @('Use your own numbers from the report. You can write in English or Bangla. Your text is saved while you type.') $blocks
+            return
+        }
         Wait-Enter 'Press Enter to open your reflection in Notepad.'
     }
     $res = Invoke-ReportStep -Folder $folder -StudentId $StudentId -BeforeReflection $show
@@ -49,10 +63,13 @@ Invoke-Step -Folder $folder -Body {
     Write-Para 'Your ZIP contains only: report.html, data\before.json, data\after.json, data\diff.json, data\state.json, prediction.txt, reflection.txt (and restore-point-exception.txt if you used the exception). Your user name, PC name and full process list are removed.' 'Gray'
     Write-Para 'Open the ZIP and check it before you upload. A File Explorer window opens with the ZIP selected.' 'White'
     if (-not $env:CSE216_TEST_ANSWERS) { Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList ('/select,"{0}"' -f $res.Zip) }
-    Wait-Enter 'Press Enter when you have checked the ZIP.'
+    Set-PageScreen 6 'Upload your ZIP' 'read' @("Your file is ready: $zipName. A folder window opens with the file selected.", 'It contains your report, measurements and answers. Your user name, PC name and full process list are removed.') @((New-PageBlock steps -Rows @('Open the ZIP and check it.', 'Open the assignment on Google Classroom.', 'Add the ZIP and click Turn in.')))
+    Wait-Enter 'Press Enter when you have checked the ZIP.' -Button 'I have uploaded it'
+    Set-PageScreen 6 'Remove the tools' 'change' @('Geekbench and the downloaded tools are no longer needed. Your report, your ZIP and the restore point stay.')
     Write-Para 'Upload the ZIP to the Google Classroom assignment and click Turn in.' 'White'
     $a = Read-TypedAnswer 'Remove Geekbench and the downloaded tools now? Type CLEANUP, or LATER' @('CLEANUP', 'LATER')
     if ($a -eq 'CLEANUP') {
+        Set-PageBusy 'Removing Geekbench and the downloaded tools.'
         foreach ($x in (Invoke-Cleanup -Folder $folder)) { if ($x -like 'NOTE: *') { Write-Stamp -Kind NOTE -Text $x.Substring(6) } else { Write-Stamp -Kind OK -Text $x } }
         Write-StepLog $folder 'cleanup complete'
         Write-Para 'Keep the restore point. If anything is wrong later, use System Restore and choose CSE216-Before-Tweaks.' 'Gray'

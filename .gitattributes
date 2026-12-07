@@ -2,6 +2,7 @@
 *.md text eol=crlf
 *.json text eol=lf
 *.sha256 text eol=lf
+*.html text eol=lf
 *.png binary
 tests/ export-ignore
 *.cmd text eol=crlf

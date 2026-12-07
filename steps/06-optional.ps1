@@ -21,7 +21,18 @@ Invoke-Step -Folder $folder -Body {
     $laptop = (Get-PcProfile).IsLaptop
     $choices = [ordered]@{}
     $chosen = @()
-    foreach ($t in (Get-OptionalTweakList -IsLaptop:$laptop)) {
+    $list = @(Get-OptionalTweakList -IsLaptop:$laptop)
+    if (Test-PageMode) {
+        Set-PageScreen 4 'Optional tweaks' 'choose' @('You can skip all of these. They give no extra marks, and Windows works well without them.', 'If you choose one, you make the change yourself. The next screen shows how.')
+        $items = @($list | ForEach-Object { [ordered]@{ id = $_.Id; title = $_.Title; what = $_.Disables; risk = $_.Risk; undo = $_.Undo } })
+        $ans = Request-PageAnswer ([ordered]@{ kind = 'tweaks'; items = $items })
+        if ($null -ne $ans) {
+            $m = ConvertFrom-PageMap -Text $ans -Keys @($list | ForEach-Object { $_.Id })
+            foreach ($t in $list) { $choices[$t.Id] = if ($m[$t.Id] -ceq 'YES') { $chosen += $t; 'YES' } else { 'SKIP' } }
+            $list = @()
+        }
+    }
+    foreach ($t in $list) {
         Initialize-Console
         Write-HeaderCard -Step 6 -StudentId $StudentId
         Write-WarningBox -Title $t.Title -Disables $t.Disables -Risk $t.Risk -Undo $t.Undo -Default $t.Default
@@ -39,7 +50,8 @@ Invoke-Step -Folder $folder -Body {
         Write-HeaderCard -Step 6 -StudentId $StudentId
         Write-Para 'Apply the tweaks you chose now:' 'White'
         foreach ($t in $chosen) { Write-Host ''; Write-Host ('  ' + $t.Title) -ForegroundColor Yellow; Write-Para $t.How 'White' 4 }
-        Wait-Enter 'When you have applied them, press Enter here.'
+        Set-PageScreen 4 'Make the changes you chose' 'choose' @('Follow the path for each one. Come back here when you are finished.') @((New-PageBlock fields -Rows @($chosen | ForEach-Object { , @($_.Title, $_.How) })))
+        Wait-Enter 'When you have applied them, press Enter here.' -Button 'I have made these changes'
     }
     $st = Get-OptionalTweakState
     Write-JsonFile -Path (Join-Path $folder 'data\optional.json') -Object ([ordered]@{ schemaVersion = 1; choices = $choices; stateAfterStep = $st })

@@ -28,5 +28,10 @@ Invoke-Step -Folder $folder -Body {
     if (-not $r.Verified) { Write-Stamp -Kind NOTE -Text 'One spot-check setting did not read back as expected. This is noted in your report.' }
     Write-StepLog $folder "debloat complete removed=$(@($r.Removed).Count)"
     Write-ProgressRow 4
+    if (Test-PageMode) {
+        $gone = @($r.Removed)
+        Set-PageScreen 3 'The clean-up is finished' 'change' @("$($gone.Count) app packages were removed. The restore point CSE216-Before-Tweaks can undo the settings.", 'Next, you decide which apps may start with Windows.') $(if ($gone.Count) { @((New-PageBlock list -Title 'Removed packages (Windows names)' -Rows $gone -Closed)) } else { @() })
+        Wait-Enter
+    }
     Write-NextCommand '.\steps\05-startup.ps1'
 }

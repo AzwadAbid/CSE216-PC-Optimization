@@ -1,6 +1,7 @@
 # lib/Ui.ps1 - console screens for the assignment. Read-only: draws text, reads typed answers.
 # ASCII-only source: every non-ASCII glyph is built from its code point.
 Set-StrictMode -Version 2.0
+. "$PSScriptRoot\Page.ps1"
 
 $script:G = @{
     H = [string][char]0x2500; V = [string][char]0x2502
@@ -224,7 +225,8 @@ function Get-TestAnswer {
 }
 
 function Read-TypedAnswer {
-    param([Parameter(Mandatory, Position = 0)][string]$Prompt, [Parameter(Position = 1)][string[]]$Allowed = @())
+    param([Parameter(Mandatory, Position = 0)][string]$Prompt, [Parameter(Position = 1)][string[]]$Allowed = @(), [hashtable]$Page = @{})
+    if (Test-PageMode) { $w = Read-PageTyped -Prompt $Prompt -Allowed $Allowed -Page $Page; if ($null -ne $w) { return $w } }
     while ($true) {
         Write-Host ''
         Write-Host ("  $Prompt > ") -NoNewline -ForegroundColor White
@@ -243,7 +245,8 @@ function Read-TypedAnswer {
 }
 
 function Wait-Enter {
-    param([string]$Prompt = 'Press Enter to continue.')
+    param([string]$Prompt = 'Press Enter to continue.', [string]$Button = 'Continue')
+    if (Test-PageMode) { if ($null -ne (Read-PageTyped -Prompt $Prompt -Allowed @('OK') -Page @{ OK = $Button })) { return } }
     Write-Host ''
     Write-Host "  $Prompt" -NoNewline -ForegroundColor White
     if ($env:CSE216_TEST_ANSWERS) {

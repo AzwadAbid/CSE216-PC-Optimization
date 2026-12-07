@@ -1,6 +1,7 @@
 # lib/Measure.ps1 - measurements (spec 4.5) and Geekbench runs. Read-only, except installing
 # Geekbench (step 3) and writing files in the working folder.
 Set-StrictMode -Version 2.0
+. "$PSScriptRoot\Page.ps1"
 
 $script:BootWindowSeconds = 300
 $script:LateLoginSeconds = 120
@@ -354,6 +355,30 @@ function Read-GeekbenchScore {
     }
 }
 
+function Read-GeekbenchScores {
+    # The free Geekbench prints only the result link; the student reads the two scores off that page. Asked after the last run, so typing never disturbs a run.
+    param([object[]]$Runs)
+    if (Test-PageMode) {
+        $keys = @(foreach ($x in $Runs) { "s$($x.Index)"; "m$($x.Index)" }); $err = ''
+        while ($true) {
+            $items = @(foreach ($x in $Runs) { [ordered]@{ index = $x.Index; url = $x.Url } })
+            $a = Request-PageAnswer ([ordered]@{ kind = 'scores'; items = $items; error = $err })
+            if ($null -eq $a) { break }
+            $m = ConvertFrom-PageMap -Text $a -Keys $keys
+            if (@($m.Values | Where-Object { $_ -notmatch '^\s*[0-9]{2,6}\s*$' }).Count -eq 0) { foreach ($x in $Runs) { $x.Single = [int]$m["s$($x.Index)"]; $x.Multi = [int]$m["m$($x.Index)"] }; return }
+            $err = 'Enter numbers only, for example 1234.'
+        }
+    }
+    foreach ($x in $Runs) {
+        if (-not $env:CSE216_TEST_ANSWERS) { try { Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList $x.Url } catch { } }
+        Write-Host ''
+        Write-Host ("  Run {0}: your result page opens in the browser: {1}" -f $x.Index, $x.Url) -ForegroundColor White
+        Write-Host '  Type the two scores shown at the top of that page.' -ForegroundColor White
+        $x.Single = Read-GeekbenchScore 'Single-Core'
+        $x.Multi = Read-GeekbenchScore 'Multi-Core'
+    }
+}
+
 function Get-BenchRunCount {
     # BEFORE runs twice: the gap between the two runs is the normal range. AFTER needs one run to compare with it.
     param([Parameter(Mandatory)][ValidateSet('Before', 'After')][string]$Stage)
@@ -363,7 +388,8 @@ function Get-BenchRunCount {
 
 function Invoke-BenchStage {
     param([Parameter(Mandatory)][ValidateSet('Before', 'After')][string]$Stage, [Parameter(Mandatory)][string]$Folder, [int]$Runs = (Get-BenchRunCount $Stage), [int]$CoolDownSeconds = 60, [scriptblock]$OnTick)
-    $links = @(); $errors = @(); $claims = @()
+    $links = @(); $errors = @(); $claims = @(); $done = @()
+    Close-Page 'Geekbench is starting. Leave the PC alone. You can close this page; a new one opens when it needs you.'
     for ($i = 1; $i -le $Runs; $i++) {
         if ($i -gt 1) {
             if ($OnTick) { & $OnTick 'cooldown' $i }
@@ -372,23 +398,19 @@ function Invoke-BenchStage {
         if ($OnTick) { & $OnTick 'run' $i }
         try {
             $r = Invoke-GeekbenchRun -Index $i -CoolDownSeconds $CoolDownSeconds
-            $single = $r.Single; $multi = $r.Multi; $typed = $false
-            if ($null -eq $single -or $null -eq $multi) {
-                # The free Geekbench CLI prints only the result link; the student reads the two scores off that page.
-                if (-not $env:CSE216_TEST_ANSWERS) { try { Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList $r.Url } catch { } }
-                Write-Host ''
-                Write-Host ("  Your result page opens in the browser: {0}" -f $r.Url) -ForegroundColor White
-                Write-Host '  Type the two scores shown at the top of that page.' -ForegroundColor White
-                $single = Read-GeekbenchScore 'Single-Core'
-                $multi = Read-GeekbenchScore 'Multi-Core'
-                $typed = $true
-            }
-            $links += [pscustomobject]@{ index = $i; url = $r.Url; single = $single; multi = $multi; scoresTyped = $typed; utc = $r.Utc }
+            $done += $r
             if ($r.ClaimUrl) { $claims += $r.ClaimUrl }
         } catch {
             $errors += ("run {0}: {1}" -f $i, $_.Exception.Message)
         }
     }
+    $ask = @($done | Where-Object { $null -eq $_.Single -or $null -eq $_.Multi })
+    if ($ask.Count -gt 0) {
+        Set-PageScreen $(if ($Stage -eq 'Before') { 2 } else { 6 }) 'Copy your Geekbench scores' 'read' @('Measuring is finished. You can use the PC again.', 'Open each result and copy the two large numbers at the top of that page.')
+        Read-GeekbenchScores -Runs $ask
+    }
+    $typed = @($ask | ForEach-Object { $_.Index })
+    foreach ($r in $done) { $links += [pscustomobject]@{ index = $r.Index; url = $r.Url; single = $r.Single; multi = $r.Multi; scoresTyped = ($typed -contains $r.Index); utc = $r.Utc } }
     $key = 'bench' + $Stage
     $data = [ordered]@{ schemaVersion = 1; stage = $Stage.ToLowerInvariant(); mode = $script:GeekbenchMode; runs = $links; errors = $errors; linkMissing = [bool]($links.Count -lt $Runs) }
     Write-JsonFile -Path (Join-Path $Folder ("data\bench-{0}.json" -f $Stage.ToLowerInvariant())) -Object $data

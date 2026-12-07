@@ -1,6 +1,7 @@
 # lib/Answers.ps1 - prediction/reflection answer files and the optional-tweak list (spec 4.7, 4.8, 6).
 # Changes: writes prediction.txt / reflection.txt templates in the working folder; opens Notepad.
 Set-StrictMode -Version 2.0
+. "$PSScriptRoot\Page.ps1"
 
 $script:PredictionQ = @(
     'Which headline metric will change most? Will Geekbench multi-core change by more than the gap',
@@ -80,6 +81,7 @@ function Read-AnswerFile {
 function Wait-AnswerFile {
     # Opens the file in Notepad, waits for Enter, checks it, shows what was read, asks to confirm.
     param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][System.Collections.IDictionary]$MinWords, [Parameter(Mandatory)][string]$Kind)
+    if (Test-PageMode) { $pr = Read-PageAnswerFile -Path $Path -MinWords $MinWords -Kind $Kind; if ($null -ne $pr) { return $pr } }
     if ($env:CSE216_TEST_ANSWERS) {
         $content = Get-TestAnswer -Prompt "FILE:$Kind"
         [IO.File]::WriteAllText($Path, $content, (New-Object System.Text.UTF8Encoding $false))

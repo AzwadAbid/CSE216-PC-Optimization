@@ -3,7 +3,8 @@
 #               After each restart, run this same command again; it continues where you left off.
 #               If the window is not an administrator window, it asks Windows to open one.
 # What it changes: only what each step says it changes. The steps are the same as running them one by one.
-param([string]$StudentId)
+#               The questions appear on a page in your web browser. -Text asks them in this window instead.
+param([string]$StudentId, [switch]$Text)
 $ErrorActionPreference = 'Stop'
 
 function Wait-BeforeClose {
@@ -41,6 +42,7 @@ try {
         Write-Host ''
         Write-Host '  The assignment needs an administrator window. Windows now asks for permission: choose Yes.' -ForegroundColor White
         $argLine = '-NoProfile -ExecutionPolicy Bypass -File "{0}"' -f $PSCommandPath
+        if ($Text) { $argLine += ' -Text' }
         if (Test-StudentId $StudentId) { $argLine += " -StudentId $StudentId" }
         $started = $false
         try {
@@ -52,9 +54,11 @@ try {
         exit 1
     }
 
+    if (-not $Text -and $env:CSE216_PAGE -ne '0') { $env:CSE216_PAGE = '1' }
     Initialize-Console
     $StudentId = Resolve-StudentId $StudentId
     $folder = Get-WorkingFolder $StudentId
+    (Get-PageTable).StudentId = $StudentId
     if (-not (Test-Path $folder)) { New-Item -ItemType Directory -Force $folder | Out-Null }
     $root = $PSScriptRoot
     $runner = {
@@ -63,14 +67,25 @@ try {
         & (Join-Path $root $file) @arguments
         return [int]$global:LASTEXITCODE
     }
-    $code = Invoke-Assignment -Folder $folder -StudentId $StudentId -Runner $runner
+    while ($true) {
+        (Get-PageTable).Stop = ''
+        $code = Invoke-Assignment -Folder $folder -StudentId $StudentId -Runner $runner
+        if ($code -eq 0 -or -not (Test-PageMode)) { break }
+        $t = Get-PageTable
+        if (-not $t.Screen) { Set-PageScreen 1 'The assignment stopped' 'read' }
+        $a = Read-TypedAnswer 'Type RETRY or CLOSE' @('RETRY', 'CLOSE') -Page @{ Label = $(if ($t.Stop) { $t.Stop } else { 'The step stopped. Look at the black window for the reason.' }) }
+        if ($a -ne 'RETRY') { break }
+    }
+    if ($code -eq 0 -and (Test-PageMode)) { Complete-PageRun -Folder $folder }
     if ($code -eq 0 -and -not (Get-NextStageName -Folder $folder)) { Write-Stamp -Kind COMPLETE -Text 'Every step is done.' }
 } catch {
     $code = 1
+    if (Get-Command Close-Page -ErrorAction SilentlyContinue) { Close-Page ('The assignment stopped: ' + $_.Exception.Message + ' Double-click START-HERE to try again.') }
     Write-Host ''
     Write-Host '  [STOP]   The assignment stopped because of an error.' -ForegroundColor Red
     Write-Host "           $($_.Exception.Message)" -ForegroundColor White
     Write-Host '           Run it again. If it keeps happening, reply on the Classroom assignment with a photo of this screen.' -ForegroundColor Gray
 }
+if (Get-Command Close-Page -ErrorAction SilentlyContinue) { Close-Page 'The assignment is closed. Nothing is lost. Double-click START-HERE to continue.' }
 Wait-BeforeClose
 exit $code

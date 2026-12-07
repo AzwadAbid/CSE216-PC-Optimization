@@ -1,6 +1,7 @@
 # lib/Debloat.ps1 - runs pinned Win11Debloat with the instructor-signed-off parameter list (spec 4.4).
 # Changes: removes the listed Store apps for the current user and applies the listed settings.
 Set-StrictMode -Version 2.0
+. "$PSScriptRoot\Page.ps1"
 
 $script:DebloatParamsPath = Join-Path (Split-Path $PSScriptRoot -Parent) 'configs\win11debloat-params.json'
 $script:SubstageOrder = @('shown', 'confirmed', 'ran', 'verified')
@@ -144,7 +145,13 @@ function Invoke-DebloatStep {
         Write-Host '  Apps that are not installed, and settings your Windows version does not have, are skipped. Removed apps can be reinstalled from the Microsoft Store.' -ForegroundColor Gray
         Write-Host '  Not changed: printing, animations, services, Fast Startup, network settings, your documents.' -ForegroundColor Gray
         Set-Substage -Folder $Folder -Stage 'debloat' -Value 'shown'
-        $a = Read-TypedAnswer 'Type YES to make these changes, or NO to stop' @('YES', 'NO')
+        $show = @($p.humanList | Where-Object { -not ($skipTelemetry -and $_ -match 'telemetry') })
+        $apps = @($show | Where-Object { $_ -like 'Removes app*' } | ForEach-Object { ($_ -split ': ', 2)[1] })
+        $sets = @($show | Where-Object { $_ -notlike 'Removes app*' } | ForEach-Object { $_ -replace '^Changes setting: ', '' -replace '^Changes setting \((Windows 1[01])\): (.*)$', '$2 ($1)' -replace '^Removes scheduled task \(if present\): ', 'Remove ' })
+        $notes = @('Every background program uses memory and processor time, even when you never open it. This step removes apps and turns off background work you probably do not need.', 'Apps you do not have are skipped. You can reinstall removed apps from the Microsoft Store. Your documents, printing and Microsoft Defender are not changed.')
+        if ($skipTelemetry) { $notes += 'Smart App Control is active on this PC, so the Windows usage-data settings stay as they are.' }
+        Set-PageScreen 3 'Clean up Windows' 'change' $notes @((New-PageBlock note -Text 'Sync OneNote and To Do, and export Journal, before you continue. These apps are removed, and notes saved only in them are lost.'), (New-PageBlock list -Title "Settings that change ($($sets.Count))" -Rows $sets), (New-PageBlock list -Title "Apps that are removed, if you have them ($($apps.Count))" -Rows $apps -Closed))
+        $a = Read-TypedAnswer 'Type YES to make these changes, or NO to stop' @('YES', 'NO') -Page @{ YES = 'Make these changes' }
         if ($a -ne 'YES') { throw 'Debloat cancelled. Nothing was changed. Run the same command again when you are ready.' }
         $before = Get-InstalledAppNames
         $dir = Split-Path $dataPath
@@ -162,6 +169,7 @@ function Invoke-DebloatStep {
         $lo = Join-Path $Folder 'local-only'
         if (-not (Test-Path $lo)) { New-Item -ItemType Directory -Force $lo | Out-Null }
         Write-Host '  ....     Running Win11Debloat (a few minutes; the taskbar may flicker)' -ForegroundColor DarkGray
+        Set-PageBusy 'Cleaning up Windows. This can take a few minutes, and the taskbar may flicker.'
         $code = Invoke-Win11Debloat -Arguments $args0 -LogPath (Join-Path $lo 'win11debloat.log')
         if ($code -ne 0) { throw "Win11Debloat stopped with exit code $code. Run the same command again; if it fails twice, reply on the Classroom assignment." }
         Set-EdgeBackgroundOff
