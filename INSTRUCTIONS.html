@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSE 216 PC Optimization: Instructions</title>
+<style>
+/* The phone and PC copy of the instructions. INSTRUCTIONS.pdf is printed from this file (tests/New-InstructionsPdf.ps1). */
+:root{--bg:#fff;--pn:#fff;--fg:#142033;--mu:#4d5d75;--ln:#cfdae6;--ac:#0b5cab;--on:#fff;--chg:#9a3510;--chgb:#fde7dc;--you:#654000;--youb:#fbeecb;--rd:#14574a;--rdb:#d9f0e9}
+@media screen and (prefers-color-scheme:dark){:root{--bg:#0d1526;--pn:#152139;--fg:#e8eef8;--mu:#a6b7cf;--ln:#304262;--ac:#79c0ff;--on:#08182c;--chg:#ffb79c;--chgb:#4a2512;--you:#f8d685;--youb:#42320e;--rd:#93e2cb;--rdb:#123e34;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:24px 20px 48px}
+@page{size:412px 780px;margin:24px 22px}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}main{padding:0;max-width:none}}
+</style>
+</head>
+<body>
+<main>
+<!--GUIDE-->
+<style>
+.guide h1{font-size:29px;line-height:1.15;margin:0 0 8px;text-wrap:balance}
+.guide h2{font-size:22px;line-height:1.25;margin:0 0 8px;text-wrap:balance}
+.guide p{margin:8px 0}
+.guide section{margin:0;padding:22px 0 4px;break-inside:avoid}
+.guide ol,.guide ul{margin:8px 0;padding-left:26px}
+.guide li{margin:7px 0;padding-left:3px}
+.guide li::marker{color:var(--mu);font-weight:700}
+.guide .due{font-weight:700}
+.guide .soft{color:var(--mu)}
+.guide .b{display:inline-block;background:var(--ac);color:var(--on);font-weight:600;font-size:.9em;line-height:1.3;padding:2px 9px 3px;border-radius:5px}
+.guide .rail{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:10px}
+.guide .rail i{height:5px;border-radius:2px;background:var(--ln)}
+.guide .rail .p{background:var(--rd)}
+.guide .rail .n{background:var(--ac)}
+.guide .box{border-radius:8px;padding:12px 16px;margin:12px 0;break-inside:avoid}
+.guide .box>b:first-child{display:block}
+.guide .box ol{margin-bottom:0}
+.guide .box li::marker{color:inherit}
+.guide .leave{background:var(--rdb);color:var(--rd)}
+.guide .care{background:var(--youb);color:var(--you)}
+.guide table{border-collapse:collapse;width:100%;margin:8px 0}
+.guide th,.guide td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--ln)}
+.guide th{white-space:nowrap}
+.guide td:last-child{text-align:right;white-space:nowrap;padding-right:0;font-variant-numeric:tabular-nums}
+.guide dt{font-weight:700;margin-top:11px;break-after:avoid}
+.guide dd{margin:2px 0 0}
+</style>
+<div class="guide">
+<h1>PC Optimization: instructions</h1>
+<p class="due">Due 10 December 2026, 23:59. 10 marks.</p>
+<p>You measure your PC, clean it up, and measure it again. Work on the PC and keep this guide open on your phone.</p>
+<p class="soft">Marks never depend on how much faster your PC becomes.</p>
+<table>
+<tr><th>1 Check</th><td>Restore point</td><td>10 min</td></tr>
+<tr><th>2 Before</th><td>PC works alone</td><td>20 min</td></tr>
+<tr><th>3 Clean up</th><td>Remove extra apps</td><td>5 min</td></tr>
+<tr><th>4 Choose</th><td>Startup apps</td><td>10 min</td></tr>
+<tr><th>5 Restart</th><td>Predict, restart twice</td><td>10 min</td></tr>
+<tr><th>6 After</th><td>PC works alone</td><td>15 min</td></tr>
+<tr><th></th><td>Answer and upload</td><td>20 min</td></tr>
+</table>
+<p class="soft">Times are approximate. A PC with a mechanical hard disk can take 2 hours. You can stop and continue later.</p>
+
+<section id="g0">
+<h2>Before you start</h2>
+<ul>
+<li>Use your own Windows 10 or 11 PC. On a Mac or Linux, set up a Windows virtual machine first: read MAC-SETUP or LINUX-SETUP in the download.</li>
+<li>Back up your coursework.</li>
+<li>Plug in your laptop and connect to the internet. You need about 5 GB of free space and 1 GB of downloads.</li>
+</ul>
+<div class="box care"><b>Save your notes first</b>Sync OneNote and To Do, and export Journal. Step 3 removes these apps, Teams, Spotify and video apps. You can reinstall them later.</div>
+</section>
+
+<section>
+<h2>Open the assignment</h2>
+<ol>
+<li>On the PC, open the assignment in Google Classroom. Use its link to download <b>Source code (zip)</b>.</li>
+<li>Right-click the ZIP and choose <b>Extract All</b>.</li>
+<li>Open the inner folder and double-click <b>START-HERE</b>. If Windows warns you, choose <b>Run</b>. Then choose <b>Yes</b>.</li>
+<li>A page opens in your browser. Follow it, and keep the black window open.</li>
+</ol>
+</section>
+
+<section>
+<div class="box leave" style="margin:0"><b>After every restart (3 in total)</b>
+<ol>
+<li>Log in straight away.</li>
+<li>Do not open anything else.</li>
+<li>Double-click <b>START-HERE</b> and choose <b>Yes</b>.</li>
+</ol>
+</div>
+</section>
+
+<section id="g1">
+<div class="rail" aria-hidden="true"><i class="n"></i><i></i><i></i><i></i><i></i><i></i></div>
+<h2>1 Check</h2>
+<ol>
+<li>Type your 7-digit student ID.</li>
+<li>Compare the release code with the one on Classroom. They must match.</li>
+<li>Click <span class="b">Create the restore point</span>. It lets you undo the changes later.</li>
+<li>Close all other apps and click <span class="b">Restart the PC now</span>.</li>
+</ol>
+</section>
+
+<section id="g2">
+<div class="rail" aria-hidden="true"><i class="p"></i><i class="n"></i><i></i><i></i><i></i><i></i></div>
+<h2>2 Before</h2>
+<ol>
+<li>Log in straight away and double-click <b>START-HERE</b>.</li>
+</ol>
+<div class="box leave"><b>Leave the PC alone for about 20 minutes</b>It is measuring. The screen may turn off. The page opens again when it needs you.</div>
+<ol start="2">
+<li>Click <b>Open this result</b> for each run. Copy the two large numbers: Single-Core and Multi-Core.</li>
+<li>Click <span class="b">Save the scores</span>.</li>
+</ol>
+</section>
+
+<section id="g3">
+<div class="rail" aria-hidden="true"><i class="p"></i><i class="p"></i><i class="n"></i><i></i><i></i><i></i></div>
+<h2>3 Clean up</h2>
+<ol>
+<li>Read what will change and which apps are removed.</li>
+<li>Click <span class="b">Make these changes</span>.</li>
+<li>Wait a few minutes. The taskbar may flicker. This is normal.</li>
+</ol>
+</section>
+
+<section id="g4">
+<div class="rail" aria-hidden="true"><i class="p"></i><i class="p"></i><i class="p"></i><i class="n"></i><i></i><i></i></div>
+<h2>4 Choose</h2>
+<ol>
+<li>Click <span class="b">Open Task Manager</span>.</li>
+<li>Right-click an app you do not need at startup and choose <b>Disable</b>.</li>
+<li>Go back to the page and click <span class="b">I am finished</span>.</li>
+<li>Optional tweaks: you can skip them all. They give no extra marks.</li>
+</ol>
+<div class="box care"><b>Remember your reasons</b>You explain why you turned each app off or kept it. This is worth 1.5 marks. Turning nothing off is also fine.</div>
+</section>
+
+<section id="g5">
+<div class="rail" aria-hidden="true"><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="n"></i><i></i></div>
+<h2>5 Restart</h2>
+<ol>
+<li>Write what you think will change, and why. Use at least 30 words.</li>
+<li>Click <span class="b">Restart the PC now</span>. Log in and double-click <b>START-HERE</b>.</li>
+<li>Click <span class="b">Restart the PC now</span> once more. Log in straight away and double-click <b>START-HERE</b>.</li>
+</ol>
+</section>
+
+<section id="g6">
+<div class="rail" aria-hidden="true"><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="n"></i></div>
+<h2>6 After</h2>
+<div class="box leave"><b>Leave the PC alone for about 15 minutes</b>It is measuring again. The page opens when it needs you.</div>
+<ol>
+<li>Copy the two Geekbench scores, as before.</li>
+<li>Click <span class="b">Open my full report</span> and keep it open.</li>
+<li>Answer the questions with your own numbers. You can write in English or Bangla.</li>
+<li>Add your ZIP to the Classroom assignment and click <b>Turn in</b>. Its name is your ID, then _CSE216.zip.</li>
+<li>Let the page remove the test tools.</li>
+</ol>
+</section>
+
+<section id="g7">
+<h2>If something goes wrong</h2>
+<dl>
+<dt>The page closed or lost its connection</dt><dd>Double-click START-HERE. Your progress is saved.</dd>
+<dt>No page opens</dt><dd>This is normal while the PC measures. Otherwise, click the black window and press T.</dd>
+<dt>It says you must restart</dt><dd>Use Restart, not Shut down. Then log in straight away.</dd>
+<dt>It stops at "PowerShell mode"</dt><dd>Use a different PC. Do not turn off Smart App Control or Microsoft Defender.</dd>
+<dt>Settings says "managed by your organization"</dt><dd>This is expected after step 3.</dd>
+<dt>You want to undo the changes</dt><dd>Open Start, type "Create a restore point", choose System Restore, then CSE216-Before-Tweaks.</dd>
+<dt>Anything else</dt><dd>Reply on the Classroom assignment with a photo of the screen, before the deadline.</dd>
+</dl>
+</section>
+</div>
+<!--/GUIDE-->
+</main>
+</body>
+</html>

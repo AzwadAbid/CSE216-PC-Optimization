@@ -6,3 +6,4 @@
 *.png binary
 tests/ export-ignore
 *.cmd text eol=crlf
+*.pdf binary

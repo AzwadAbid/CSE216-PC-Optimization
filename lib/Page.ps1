@@ -78,6 +78,12 @@ function Start-Page {
     if (-not $l) { throw 'The assignment page could not start on this PC.' }
     $t.Listener = $l; $t.Url = "http://127.0.0.1:$($t.Port)/start/$($t.Key)"; $t.Opened = $false; $t.LastSeen = [DateTime]::MinValue
     $html = [IO.File]::ReadAllText($script:PageFile, [Text.Encoding]::UTF8)
+    # The page shows the same instructions as the phone PDF. Without that file the page still works; it only hides the button.
+    $guide = Join-Path (Split-Path (Split-Path $script:PageFile)) 'INSTRUCTIONS.html'
+    if (Test-Path -LiteralPath $guide) {
+        $part = [regex]::Match([IO.File]::ReadAllText($guide, [Text.Encoding]::UTF8), '(?s)<!--GUIDE-->(.*)<!--/GUIDE-->').Groups[1].Value
+        $html = $html.Replace('<!--INSTRUCTIONS-->', $part)
+    }
     $rs = [RunspaceFactory]::CreateRunspace(); $rs.Open()
     $ps = [PowerShell]::Create(); $ps.Runspace = $rs
     [void]$ps.AddScript($script:PageServer.ToString()).AddArgument($t).AddArgument($html)

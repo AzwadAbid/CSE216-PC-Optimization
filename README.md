@@ -20,9 +20,9 @@
 
 ## 2. Run it
 
-Download the release ZIP from the Classroom link, right-click it, **Extract All**.
+**Short version for your phone: `INSTRUCTIONS.pdf`.** Download the release ZIP from the Classroom link, right-click it, **Extract All**.
 
-**Path A (easiest): open the extracted folder, double-click `START-HERE.cmd`, and choose Yes.** If Windows warns you first, choose **Run**. A page opens in your browser and guides you. Keep the black window open. The page closes while it measures, and opens again when it needs you. No page? Press **T** in the black window.
+**Path A (easiest): open the extracted folder, double-click `START-HERE.cmd`, and choose Yes.** If Windows warns you first, choose **Run**. A page opens in your browser and guides you. Keep the black window open. The page closes while it measures, then opens again. No page? Press **T** in the black window.
 
 Or, in admin PowerShell (right-click Start, **Terminal (Admin)**), from that folder:
 ```
