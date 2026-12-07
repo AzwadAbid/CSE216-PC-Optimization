@@ -17,13 +17,10 @@ $script:ReflectionParts = [ordered]@{
         'If your data showed little change, explain why. (100-150 words)')
     'Q2'        = @('Q2. Pick a computer different from yours (e.g. 4 GB Windows 10 laptop, gaming desktop).',
         'What would you apply, what would you skip, and why? (60-100 words)')
-    'Q3'        = @('Q3. Look at your boot-load numbers and the top processes in the first 5 minutes after boot.',
-        'When does background work actually cost you CPU time and memory, and when does it not matter?',
-        'Use your own numbers; if your data did not show a cost, explain why. (60-100 words)')
 }
 
 function Get-PredictionMinWords { return [ordered]@{ PREDICTION = 30 } }
-function Get-ReflectionMinWords { return [ordered]@{ STARTUP = 40; OPTIONAL = 1; 'SHARED-PC' = 1; Q1 = 40; Q2 = 40; Q3 = 40 } }
+function Get-ReflectionMinWords { return [ordered]@{ STARTUP = 40; OPTIONAL = 1; 'SHARED-PC' = 1; Q1 = 40; Q2 = 40 } }
 
 function New-AnswerTemplate {
     param([Parameter(Mandatory, Position = 0)][ValidateSet('Prediction', 'Reflection')][string]$Kind, [Parameter(Mandatory, Position = 1)][string]$Path)

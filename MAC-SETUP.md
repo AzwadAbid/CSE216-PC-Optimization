@@ -29,6 +29,6 @@ Apple menu > **About This Mac**:
 
 ## What to expect
 
-- A fresh VM has little to remove, so changes will be small. That is a valid result; explain it in Q1 and Q3. "Disabling nothing" is a valid startup choice when the VM has no startup apps to disable.
+- A fresh VM has little to remove, so changes will be small. That is a valid result; explain it in Q1. "Disabling nothing" is a valid startup choice when the VM has no startup apps to disable.
 - Your report is marked as "VM". It is graded exactly like a physical PC.
 - On Apple Silicon, Geekbench runs under Windows' x64 emulation; scores are lower than a native Mac result. Compare only your own BEFORE and AFTER.

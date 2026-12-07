@@ -21,15 +21,15 @@ Describe 'Answer templates' {
         $p = Join-Path $TestDrive 'r.txt'
         New-AnswerTemplate -Kind Reflection -Path $p
         $m = [regex]::Matches((Get-Content -Raw $p), '(?m)^### ([A-Z0-9-]+) ###') | ForEach-Object { $_.Groups[1].Value }
-        $m | Should -Be @('STARTUP', 'OPTIONAL', 'SHARED-PC', 'Q1', 'Q2', 'Q3')
+        $m | Should -Be @('STARTUP', 'OPTIONAL', 'SHARED-PC', 'Q1', 'Q2')
     }
     It 'the answer check lists sections in the template order' {
-        @((Get-ReflectionMinWords).Keys) | Should -Be @('STARTUP', 'OPTIONAL', 'SHARED-PC', 'Q1', 'Q2', 'Q3')
+        @((Get-ReflectionMinWords).Keys) | Should -Be @('STARTUP', 'OPTIONAL', 'SHARED-PC', 'Q1', 'Q2')
         $p = Join-Path $TestDrive 'order.txt'
         New-AnswerTemplate -Kind Reflection -Path $p
         $r = Read-AnswerFile $p (Get-ReflectionMinWords)
         $names = @($r.Problems | ForEach-Object { if ($_ -match '### ([A-Z0-9-]+) ###') { $Matches[1] } })
-        $names | Should -Be @('STARTUP', 'OPTIONAL', 'SHARED-PC', 'Q1', 'Q2', 'Q3')
+        $names | Should -Be @('STARTUP', 'OPTIONAL', 'SHARED-PC', 'Q1', 'Q2')
     }
     It 'a filled prediction passes' {
         $p = Join-Path $TestDrive 'p3.txt'
@@ -41,7 +41,7 @@ Describe 'Answer templates' {
     }
     It 'missing marker is reported by name' {
         $p = Join-Path $TestDrive 'r2.txt'
-        $body = "### STARTUP ###`n$(Get-Words 41)`n### OPTIONAL ###`nnone`n### SHARED-PC ###`nno`n### Q1 ###`n$(Get-Words 41)`n### Q3 ###`n$(Get-Words 41)`n"
+        $body = "### STARTUP ###`n$(Get-Words 41)`n### OPTIONAL ###`nnone`n### SHARED-PC ###`nno`n### Q1 ###`n$(Get-Words 41)`n"
         [IO.File]::WriteAllText($p, $body, (New-Object Text.UTF8Encoding $false))
         $r = Read-AnswerFile -Path $p -MinWords (Get-ReflectionMinWords)
         $r.Ok | Should -BeFalse
@@ -49,7 +49,7 @@ Describe 'Answer templates' {
     }
     It 'short section is reported with its word count' {
         $p = Join-Path $TestDrive 'r3.txt'
-        $body = "### STARTUP ###`n$(Get-Words 10)`n### OPTIONAL ###`nnone`n### SHARED-PC ###`nno`n### Q1 ###`n$(Get-Words 41)`n### Q2 ###`n$(Get-Words 41)`n### Q3 ###`n$(Get-Words 41)`n"
+        $body = "### STARTUP ###`n$(Get-Words 10)`n### OPTIONAL ###`nnone`n### SHARED-PC ###`nno`n### Q1 ###`n$(Get-Words 41)`n### Q2 ###`n$(Get-Words 41)`n"
         [IO.File]::WriteAllText($p, $body, (New-Object Text.UTF8Encoding $false))
         $r = Read-AnswerFile -Path $p -MinWords (Get-ReflectionMinWords)
         ($r.Problems -join ' ') | Should -Match 'STARTUP.*10 words.*40'

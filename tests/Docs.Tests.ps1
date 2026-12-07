@@ -41,7 +41,7 @@ Describe 'README' {
 Describe 'RUBRIC' {
     It 'totals 10 and shows only /10' {
         $t = Get-Content (Join-Path $script:root 'RUBRIC.md') -Raw
-        $rows = [regex]::Matches($t, '(?m)^\| (1a|1b|1c|1d|[2-6]) \|[^|]*\| ([0-9.]+) \|')
+        $rows = [regex]::Matches($t, '(?m)^\| (1a|1b|1c|1d|[2-5]) \|[^|]*\| ([0-9.]+) \|')
         ($rows | ForEach-Object { [double]$_.Groups[2].Value } | Measure-Object -Sum).Sum | Should -Be 10
         $t | Should -Not -Match '/100|/ 100|out of 100|/5\b|out of 5'
     }

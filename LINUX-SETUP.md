@@ -25,5 +25,5 @@ If VirtualBox says that virtualization is already in use, close other virtual ma
 
 ## What to expect
 
-- A fresh VM has little to remove, so changes will be small. That is a valid result; explain it in Q1 and Q3. "Disabling nothing" is a valid startup choice when the VM has no startup apps to disable.
+- A fresh VM has little to remove, so changes will be small. That is a valid result; explain it in Q1. "Disabling nothing" is a valid startup choice when the VM has no startup apps to disable.
 - Your report is marked as "VM". It is graded exactly like a physical PC.

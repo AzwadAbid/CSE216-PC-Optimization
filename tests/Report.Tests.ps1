@@ -16,7 +16,7 @@ BeforeAll {
         Set-Content (Join-Path $f 'local-only\processes-before.json') '[{"name":"secret","path":"C:\\Users\\rafiq\\x.exe"}]'
         $words = (1..45 | ForEach-Object { "w$_" }) -join ' '
         [IO.File]::WriteAllText((Join-Path $f 'prediction.txt'), "### PREDICTION ###`n$words C:\Users\rafiq\Desktop RAFIQ-PC`n")
-        [IO.File]::WriteAllText((Join-Path $f 'reflection.txt'), "### STARTUP ###`n$words`n### OPTIONAL ###`nnone`n### SHARED-PC ###`nno`n### Q1 ###`n$words`n### Q2 ###`n$words`n### Q3 ###`n$words`n")
+        [IO.File]::WriteAllText((Join-Path $f 'reflection.txt'), "### STARTUP ###`n$words`n### OPTIONAL ###`nnone`n### SHARED-PC ###`nno`n### Q1 ###`n$words`n### Q2 ###`n$words`n")
         foreach ($k in 'check', 'restorePoint', 'measureBefore', 'benchBefore', 'debloat', 'startup', 'optional', 'predict', 'afterReboot1', 'measureAfter', 'benchAfter') {
             $d = @{}
             if ($k -eq 'check') { $d = @{ geekbenchPreinstalled = $false; profile = @{ IsLaptop = $true } } }
@@ -117,7 +117,7 @@ Describe 'New-SubmissionZip' {
         Expand-Archive -LiteralPath (New-SubmissionZip -Folder $f -StudentId '2210345') -DestinationPath $d
         $st = Get-Content -Raw (Join-Path $d 'data\state.json') | ConvertFrom-Json
         @($st.stages.PSObject.Properties.Name) | Should -Contain 'measureAfter'
-        Get-Content -Raw (Join-Path $d 'reflection.txt') | Should -Match '### Q3 ###'
+        Get-Content -Raw (Join-Path $d 'reflection.txt') | Should -Match '### Q2 ###'
         Get-Content -Raw (Join-Path $d 'prediction.txt') | Should -Match '### PREDICTION ###'
     }
     It 'the zip is named STUDENTID_CSE216.zip' {
