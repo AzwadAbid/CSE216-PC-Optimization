@@ -158,6 +158,22 @@ Describe 'Questions on the page' {
         $script:runsWhenAsked | Should -Be 2; $r.Links.Count | Should -Be 2
         Should -Invoke Read-GeekbenchScores -Times 1 -Exactly
     }
+    It 'stores the scores typed on the page, and asks again after a wrong one (<Stage>)' -TestCases @(@{ Stage = 'Before'; N = 2 }, @{ Stage = 'After'; N = 1 }) {
+        Mock Invoke-GeekbenchRun { [pscustomobject]@{ Index = $Index; Url = "https://browser.geekbench.com/v6/cpu/5$Index"; ClaimUrl = $null; Single = $null; Multi = $null; Utc = 'x' } }
+        Mock Start-Sleep { }; Mock Set-StageComplete { }; $script:asked = @()
+        Mock Request-PageAnswer {
+            $script:asked += , $Question
+            if ($script:asked.Count -eq 1) { return '{"s1":"abc","m1":"7250","s2":"2610","m2":"7300"}' }
+            return '{"s1":"2600","m1":" 7250 ","s2":"2610","m2":"7300"}'
+        }
+        $f = Join-Path $TestDrive "bench3$Stage"; New-Item -ItemType Directory -Force "$f\data" | Out-Null
+        $r = Invoke-BenchStage -Stage $Stage -Folder $f
+        $script:asked.Count | Should -Be 2; @($script:asked[0]['items']).Count | Should -Be $N; $script:asked[1]['error'] | Should -Match 'numbers only'
+        $r.LinkMissing | Should -BeFalse
+        $j = Get-Content -Raw "$f\dataench-$($Stage.ToLowerInvariant()).json" | ConvertFrom-Json
+        @($j.links).Count | Should -Be $N; $j.links[0].single | Should -Be 2600; $j.links[0].multi | Should -Be 7250; $j.links[0].scoresTyped | Should -BeTrue
+        if ($N -eq 2) { $j.links[1].single | Should -Be 2610; $j.links[1].multi | Should -Be 7300 }
+    }
     It 'is off for automatic tests and for single steps' {
         $env:CSE216_TEST_ANSWERS = 'x'; Test-PageMode | Should -BeFalse; $env:CSE216_TEST_ANSWERS = $null
         $env:CSE216_PAGE = $null; Test-PageMode | Should -BeFalse
