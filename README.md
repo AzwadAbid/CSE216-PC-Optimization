@@ -22,7 +22,7 @@
 
 Download the release ZIP from the Classroom link, right-click it, **Extract All**.
 
-**Path A (easiest): open the extracted folder, double-click `START-HERE.cmd`, and choose Yes.** If Windows warns you first, choose **Run**.
+**Path A (easiest): open the extracted folder, double-click `START-HERE.cmd`, and choose Yes.** If Windows warns you first, choose **Run**. A page opens in your browser and guides you. Keep the black window open. The page closes while it measures, and opens again when it needs you. No page? Press **T** in the black window.
 
 Or, in admin PowerShell (right-click Start, **Terminal (Admin)**), from that folder:
 ```
@@ -45,7 +45,7 @@ Set-ExecutionPolicy -Scope Process Bypass -Force     # this window only; nothing
 .\steps\08-report.ps1
 ```
 
-**After each restart (3 in total): log in straight away (measuring must start within 5 minutes), and double-click `START-HERE.cmd` again (or run the same command).** It continues where you left off. Your progress is kept in `%USERPROFILE%\CSE216\<ID>_CSE216`, so re-downloading the release never loses it.
+**After each restart (3 in total): log in straight away (measuring must start within 5 minutes) and double-click `START-HERE.cmd` again (or run the same command).** Your progress is kept in `%USERPROFILE%\CSE216\<ID>_CSE216`, so re-downloading the release never loses it.
 
 ## 3. What the script changes on your PC
 
@@ -56,18 +56,17 @@ The assignment script itself only:
 - Restarts the PC (3 times)
 - Installs and uninstalls Geekbench
 
-Nothing else. Step 4 runs Win11Debloat (pinned version) with a fixed list of app removals and settings, turns off AI features, some Windows tasks and Edge's background running, and removes Adobe Reader's update task (see `LIGHTER-PC.md`); you see the full list and type `YES` first. Startup apps and optional tweaks change only if you change them yourself. Animations, printing and Microsoft Defender are never touched. After step 4, Settings may show **"Some settings are managed by your organization"**: this is expected and harmless.
+Nothing else. Step 4 runs Win11Debloat (pinned version) with a fixed list of app removals and settings, turns off AI features, some Windows tasks and Edge's background running, and removes Adobe Reader's update task (see `LIGHTER-PC.md`); you see the full list and confirm first. Startup apps and optional tweaks change only if you change them yourself. Animations, printing and Microsoft Defender are never touched. After step 4, Settings may show **"Some settings are managed by your organization"**: this is expected and harmless.
 
 **Privacy.** Your ZIP contains only your report, the measurements, your prediction and reflection. Your user name, PC name and full process list are removed. Geekbench results are public on browser.geekbench.com (CPU, RAM and Windows version; no name).
 
 ## 4. What to submit
 
-Upload the one file `<ID>_CSE216.zip` (step 9 creates it) to the Classroom assignment by **10 December 2026, 23:59**. Marking: `RUBRIC.md` (out of 10). Other computers and tools: `OTHER-COMPUTERS.md`. Optional tweaks: `OPTIONAL-TWEAKS.md`. Lighter browser and programs, after you upload: `LIGHTER-PC.md`. After uploading, step 9 offers cleanup (or run `.\steps\09-cleanup.ps1`).
+Upload the one file `<ID>_CSE216.zip` (step 9 creates it) to the Classroom assignment by **10 December 2026, 23:59**. Marking: `RUBRIC.md` (out of 10). Other computers and tools: `OTHER-COMPUTERS.md`. Optional tweaks: `OPTIONAL-TWEAKS.md`. Lighter browser and programs, after you upload: `LIGHTER-PC.md`. After uploading, step 9 offers cleanup.
 
 ## 5. Troubleshooting
 
 - **"This step cannot run yet"**: run the command it prints. **"Restart the PC first"**: restart, log in, run the same command.
 - **Something is wrong after the changes**: Start, type *Create a restore point*, **System Restore**, choose `CSE216-Before-Tweaks`. Your files and working folder are kept.
 - **Printing stopped**: press Win+R, `services.msc`, **Print Spooler**, **Start**.
-- **A Geekbench upload failed**: type `RETRY`; check your internet connection first.
 - **Anything else**: reply on the Classroom assignment with a photo of the screen, before the deadline.

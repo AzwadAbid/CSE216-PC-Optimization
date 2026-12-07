@@ -135,6 +135,12 @@ function Test-TextKey {
     return $false
 }
 
+function Test-PageLost {
+    # The page was open and has asked for nothing for 90 seconds: the student closed it. (A hidden tab still asks once a minute.)
+    $t = Get-PageTable
+    return ($t.Opened -and $t.LastSeen -ne [DateTime]::MinValue -and ([DateTime]::UtcNow - $t.LastSeen).TotalSeconds -gt 90)
+}
+
 function Request-PageAnswer {
     # Shows one question on the page and waits. Returns the answer as text, or $null when the student switched to the text window.
     param([Parameter(Mandatory)][System.Collections.IDictionary]$Question, [scriptblock]$OnDraft)
@@ -152,13 +158,20 @@ function Request-PageAnswer {
         $t.Opened = $true
         Write-Host ''
         Write-Host '  The assignment continues in your web browser. Keep this window open.' -ForegroundColor White
+        Write-Host '  If Windows asks which app to use, choose your browser.' -ForegroundColor White
         Write-Host '  If the page does not open, copy this address into your browser:' -ForegroundColor Gray
         Write-Host "  $($t.Url)" -ForegroundColor Cyan
         Write-Host '  Or press T to continue in this window instead.' -ForegroundColor Gray
         Open-PageInBrowser $t.Url
     }
-    $a = $null
+    $a = $null; $reopened = $false
     while ($true) {
+        if (-not $reopened -and (Test-PageLost)) {
+            $reopened = $true
+            Write-Host '  The page was closed, so it opens again. Its address:' -ForegroundColor White
+            Write-Host "  $($t.Url)" -ForegroundColor Cyan
+            Open-PageInBrowser $t.Url
+        }
         if ($OnDraft -and $null -ne $t.Draft) { & $OnDraft }
         if ($null -ne $t.Answer) { $a = [string]$t.Answer; break }
         if (Test-TextKey) {

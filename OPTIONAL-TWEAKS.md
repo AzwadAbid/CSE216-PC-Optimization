@@ -1,8 +1,8 @@
 # Optional tweaks (step 6)
 
-These are **optional**. They are **not required** and earn **no extra marks**. The assignment scripts never apply them: step 6 shows each one, you type `YES` for any you intend to use, and then you apply it yourself with the built-in Windows setting named below. Step 8 records whether each one is on or off.
+These are **optional**. They are **not required** and earn **no extra marks**. The assignment scripts never apply them: step 6 shows each one, you choose any you intend to use, and then you apply it yourself with the built-in Windows setting named below. Step 8 records whether each one is on or off.
 
-If you are unsure, type `SKIP`. Skipping everything is completely fine.
+If you are unsure, skip it. Skipping everything is completely fine.
 
 > **Not offered, ever:** turning off Microsoft Defender or Smart App Control, turning off Memory Integrity / Core isolation, removing Microsoft Edge, undervolting or overclocking.
 

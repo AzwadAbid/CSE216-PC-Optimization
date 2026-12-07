@@ -121,6 +121,20 @@ Describe 'Questions on the page' {
         $s.rev | Should -Be $rev
         @($s.question.parts)[0].value | Should -Be 'half an answer'
     }
+    It 'notices a closed page after 90 seconds, but not a hidden tab or a page that never opened' {
+        Start-Page; $t = $global:CSE216Page; $t.Opened = $true
+        $t.LastSeen = [DateTime]::UtcNow.AddSeconds(-70); Test-PageLost | Should -BeFalse
+        $t.LastSeen = [DateTime]::UtcNow.AddSeconds(-95); Test-PageLost | Should -BeTrue
+        $t.LastSeen = [DateTime]::MinValue; Test-PageLost | Should -BeFalse
+    }
+    It 'opens a closed page again, once for each question' {
+        Mock Open-PageInBrowser { }
+        $script:ticks = 0
+        Mock Test-TextKey { $script:ticks++; if ($script:ticks -ge 4) { $global:CSE216Page.Answer = 'OK' }; return $false }
+        Start-Page; $t = $global:CSE216Page; $t.Opened = $true; $t.LastSeen = [DateTime]::UtcNow.AddSeconds(-95)
+        Request-PageAnswer ([ordered]@{ kind = 'choice'; label = ''; options = @() }) | Should -Be 'OK'
+        Should -Invoke Open-PageInBrowser -Times 1 -Exactly
+    }
     It 'saves a draft while the student types' {
         $p = Join-Path $TestDrive 'draft.txt'; New-AnswerTemplate -Kind Prediction -Path $p
         Start-Page; $global:CSE216Page.Draft = (@{ PREDICTION = 'half an answer' } | ConvertTo-Json)
