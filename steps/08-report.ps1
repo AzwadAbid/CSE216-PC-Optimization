@@ -44,7 +44,7 @@ Invoke-Step -Folder $folder -Body {
             $rr = @(Format-ResultRows -Diff $diff | Where-Object { $_.Length -gt 24 -and $_ -match '^(Idle RAM|Running proc|Startup apps|Boot load|Geekbench multi)' } | ForEach-Object { $x = $_.PadRight(72); , @($x.Substring(0, 24).Trim(), $x.Substring(24, 10).Trim(), $x.Substring(34, 10).Trim(), $x.Substring(44, 11).Trim(), $x.Substring(57).Trim()) })
             $blocks = @((New-PageBlock table -Title 'Your results' -Head @('Measurement', 'Before', 'After', 'Change', 'Normal range') -Rows $rr))
             if ($diff.printing.affected) { $blocks += New-PageBlock note -Text 'Printing may be affected. Start the Print Spooler service (services.msc), or use System Restore.' }
-            Set-PageScreen 6 'Your results' 'read' @('A change smaller than the normal range is not a real change.', $script:NoMarksSentence, 'Open your full report now and keep it open. You need its process table for the questions on the next screen.') $blocks
+            Set-PageScreen 6 'Your results' 'read' @('A change smaller than the normal range is not a real change.', $script:NoMarksSentence, 'Open your full report. It opens in a new tab. Keep it open, because you need its process table for the questions, and come back to this tab.') $blocks
             $a = Read-PageTyped 'Results' @('OPEN', 'NEXT') -Page @{ OPEN = 'Open my full report'; NEXT = 'Answer the questions' }
             if ($null -eq $a) { break }
             if ($a -eq 'OPEN') { Open-PageInBrowser ('"{0}"' -f (Join-Path $folder 'report.html')); continue }
