@@ -6,7 +6,7 @@ $script:Win11DebloatCommit = '5d88bfe9ef2be5a8a643166a6400eb78a30c46ec'
 $script:Win11DebloatUrl = "https://codeload.github.com/Raphire/Win11Debloat/zip/$($script:Win11DebloatCommit)"
 $script:GeekbenchVersion = '6.7.1'
 $script:GeekbenchFile = 'Geekbench-6.7.1-WindowsSetup.exe'
-$script:GeekbenchUrls = @("https://cdn.geekbench.com/$($script:GeekbenchFile)", "https://geekbench-cdn.b-cdn.net/$($script:GeekbenchFile)")
+$script:GeekbenchUrls = @("https://geekbench-cdn.b-cdn.net/$($script:GeekbenchFile)", "https://cdn.geekbench.com/$($script:GeekbenchFile)")   # the first is much faster from Bangladesh; the hash and the signature are checked either way
 $script:RepoRoot = Split-Path $PSScriptRoot -Parent
 $script:DefaultManifest = Join-Path $script:RepoRoot 'configs\manifest.sha256'
 
