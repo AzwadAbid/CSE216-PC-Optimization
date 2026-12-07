@@ -21,7 +21,7 @@ BeforeAll {
 AfterAll { Stop-Page; $env:CSE216_PAGE = $script:saved[0]; $env:CSE216_TEST_ANSWERS = $script:saved[1] }
 
 Describe 'Page protection' {
-    BeforeAll { Mock Open-PageInBrowser { }; Start-Page; $global:CSE216Page.QuestionId = 'q1' }
+    BeforeAll { Mock Open-PageInBrowser { }; Mock Show-AppWindow { $true }; Start-Page; $global:CSE216Page.QuestionId = 'q1' }
     It 'listens on this PC only' { @($global:CSE216Page.Listener.Prefixes) | Should -Be @("http://127.0.0.1:$($global:CSE216Page.Port)/") }
     It 'uses a long random key, new each time' {
         $k = $global:CSE216Page.Key; $k | Should -Match '^[0-9a-f]{64}$'
@@ -82,7 +82,7 @@ Describe 'Questions on the page' {
             [void]$script:helper.BeginInvoke()
         }
     }
-    BeforeEach { Mock Open-PageInBrowser { }; Mock Test-TextKey { $false } }
+    BeforeEach { Mock Open-PageInBrowser { }; Mock Show-AppWindow { $true }; Mock Test-TextKey { $false } }
     AfterEach { Stop-Page; $env:CSE216_PAGE = '1'; if ($script:helper) { $script:helper.Stop(); $script:helper.Dispose(); $script:helper = $null } }
     It 'asks with buttons and returns the chosen word' {
         Start-Answering 'YES'
@@ -128,7 +128,7 @@ Describe 'Questions on the page' {
         $t.LastSeen = [DateTime]::MinValue; Test-PageLost | Should -BeFalse
     }
     It 'opens a closed page again, once for each question' {
-        Mock Open-PageInBrowser { }
+        Mock Open-PageInBrowser { }; Mock Show-AppWindow { $true }
         $script:ticks = 0
         Mock Test-TextKey { $script:ticks++; if ($script:ticks -ge 4) { $global:CSE216Page.Answer = 'OK' }; return $false }
         Start-Page; $t = $global:CSE216Page; $t.Opened = $true; $t.LastSeen = [DateTime]::UtcNow.AddSeconds(-95)
@@ -162,4 +162,8 @@ Describe 'Questions on the page' {
         $env:CSE216_TEST_ANSWERS = 'x'; Test-PageMode | Should -BeFalse; $env:CSE216_TEST_ANSWERS = $null
         $env:CSE216_PAGE = $null; Test-PageMode | Should -BeFalse
     }
+}
+
+Describe 'Bringing a window forward' {
+    It 'gives up quietly when the window to bring forward does not exist' { Show-AppWindow { $_.ProcessName -eq 'no-such-app' } -Seconds 1 | Should -BeFalse }
 }

@@ -63,7 +63,7 @@ Invoke-Step -Folder $folder -Body {
     Write-Para 'Your ZIP contains only: report.html, data\before.json, data\after.json, data\diff.json, data\state.json, prediction.txt, reflection.txt (and restore-point-exception.txt if you used the exception). Your user name, PC name and full process list are removed.' 'Gray'
     Write-Para 'Open the ZIP and check it before you upload. A File Explorer window opens with the ZIP selected.' 'White'
     if (-not $env:CSE216_TEST_ANSWERS) { Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList ('/select,"{0}"' -f $res.Zip) }
-    Set-PageScreen 6 'Upload your ZIP' 'read' @("Your file is ready: $zipName. A folder window opens with the file selected.", 'It contains your report, measurements and answers. Your user name, PC name and full process list are removed.') @((New-PageBlock steps -Rows @('Open the ZIP and check it.', 'Open the assignment on Google Classroom.', 'Add the ZIP and click Turn in.')))
+    Set-PageScreen 6 'Upload your ZIP' 'read' @("Your file is ready: $zipName. A folder window opens with the file selected. If you do not see it, click the folder icon on the taskbar.", 'It contains your report, measurements and answers. Your user name, PC name and full process list are removed.') @((New-PageBlock steps -Rows @('Open the ZIP and check it.', 'Open the assignment on Google Classroom.', 'Add the ZIP and click Turn in.')))
     Wait-Enter 'Press Enter when you have checked the ZIP.' -Button 'I have uploaded it'
     Set-PageScreen 6 'Remove the tools' 'change' @('Geekbench and the downloaded tools are no longer needed. Your report, your ZIP and the restore point stay.')
     Write-Para 'Upload the ZIP to the Google Classroom assignment and click Turn in.' 'White'

@@ -62,7 +62,7 @@ Invoke-Step -Folder $folder -Body {
         Write-Host '    .\steps\02-measure.ps1 -Stage After' -ForegroundColor Cyan
         Write-Para 'Log in straight away after the restart and do not open other apps.' 'Yellow'
         Set-StageComplete $folder 'afterReboot1'
-        Set-PageScreen 5 'Restart once more (3 of 3)' 'read' @('This was the first start after your changes. Windows does one-off work on this start, so it is not measured.') @((New-PageBlock steps -Rows @('Click Restart the PC now.', 'Log in straight away. Do not open anything else.', 'Double-click START-HERE and choose Yes.', 'Leave the PC alone for about 15 minutes. This page opens again when it needs you.')))
+        Set-PageScreen 5 'Restart once more (3 of 3)' 'read' @('This was the first start after your changes. Windows does one-off work on this start, so it is not measured.') @((New-PageBlock steps -Rows @('Click Restart the PC now.', 'Log in straight away. Do not open anything else.', 'Double-click START-HERE and choose Yes.', 'Leave the PC alone for about 15 minutes. The screen may turn off. This page opens again when it needs you.')))
         [void](Read-TypedAnswer 'Type RESTART to restart now' @('RESTART'))
         Restart-Computer -Force
         return

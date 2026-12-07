@@ -135,6 +135,20 @@ function Test-TextKey {
     return $false
 }
 
+function Show-AppWindow {
+    # Brings a window to the front. Windows keeps new windows behind the active one after a long wait; a tap on Alt lifts that.
+    param([Parameter(Mandatory)][scriptblock]$Find, [int]$Seconds = 8)
+    try {
+        $sh = New-Object -ComObject WScript.Shell
+        for ($i = 0; $i -lt $Seconds * 2; $i++) {
+            Start-Sleep -Milliseconds 500
+            $p = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Where-Object $Find)
+            if ($p.Count) { $sh.SendKeys('%'); [void]$sh.AppActivate($p[0].Id); return $true }
+        }
+    } catch { }
+    return $false
+}
+
 function Test-PageLost {
     # The page was open and has asked for nothing for 90 seconds: the student closed it. (A hidden tab still asks once a minute.)
     $t = Get-PageTable
@@ -163,6 +177,7 @@ function Request-PageAnswer {
         Write-Host "  $($t.Url)" -ForegroundColor Cyan
         Write-Host '  Or press T to continue in this window instead.' -ForegroundColor Gray
         Open-PageInBrowser $t.Url
+        [void](Show-AppWindow { $_.MainWindowTitle -match ' - CSE 216' })
     }
     $a = $null; $reopened = $false
     while ($true) {
