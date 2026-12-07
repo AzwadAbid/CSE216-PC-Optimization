@@ -165,3 +165,16 @@ function Get-OtherAutostarts {
     $svc = @(Get-CimInstance -ClassName Win32_Service -Filter "StartMode='Auto'" -ErrorAction SilentlyContinue).Count
     return [pscustomobject]@{ LogonTasks = $tasks; AutoServices = $svc }
 }
+
+function Open-StartupApps {
+    # Opens Task Manager on its Startup apps page. Windows may open it behind the browser, so it is brought to the front.
+    try {
+        Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\Taskmgr.exe') -ArgumentList '/0', '/startup'
+        $sh = New-Object -ComObject WScript.Shell
+        for ($i = 0; $i -lt 10; $i++) {
+            Start-Sleep -Milliseconds 500
+            $p = @(Get-Process Taskmgr -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero })
+            if ($p.Count -and $sh.AppActivate($p[0].Id)) { break }
+        }
+    } catch { }
+}
