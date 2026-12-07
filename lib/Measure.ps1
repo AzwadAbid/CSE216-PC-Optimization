@@ -326,8 +326,8 @@ function Invoke-Geekbench {
 function Invoke-GeekbenchRun {
     param([int]$Index, [int]$CoolDownSeconds = 60)
     try { $text = Invoke-Geekbench } catch {
-        # A negative exit code means Geekbench itself crashed (seen once in testing, 0xC0000005): cool down and run it once more.
-        if ($_.Exception.Message -notmatch '^Geekbench exit code -\d+$') { throw }
+        # A Windows crash code (0xC0000005 = -1073741819, seen once in testing): cool down and run it once more. Offline gives -1: no repeat.
+        if ($_.Exception.Message -notmatch '^Geekbench exit code -107\d{7}$') { throw }
         Write-Host "  ....     Geekbench crashed. Trying again after a $CoolDownSeconds-second cool-down" -ForegroundColor DarkGray
         Start-Sleep -Seconds $CoolDownSeconds
         $text = Invoke-Geekbench

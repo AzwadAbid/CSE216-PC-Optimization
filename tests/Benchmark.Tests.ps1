@@ -88,7 +88,7 @@ Describe 'Invoke-BenchStage' {
         Should -Invoke Invoke-Geekbench -Times 2 -Exactly
     }
     It 'does not repeat the benchmark for an ordinary failure such as no internet' {
-        Mock Invoke-Geekbench { throw 'Geekbench exit code 1' }
+        Mock Invoke-Geekbench { throw 'Geekbench exit code -1' }   # what Geekbench 6 returns offline
         $null = Invoke-BenchStage -Stage After -Folder (New-TestFolder)
         Should -Invoke Invoke-Geekbench -Times 1 -Exactly
     }
