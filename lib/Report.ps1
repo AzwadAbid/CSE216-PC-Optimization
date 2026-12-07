@@ -150,7 +150,7 @@ function ConvertTo-ReportHtml {
     foreach ($n in $notes) { [void]$sb.Append('<div class="note">' + (ConvertTo-HtmlText $n) + '</div>') }
 
     [void]$sb.Append('<h2>System</h2><table>')
-    if ($Diff.system) { foreach ($k in 'cpu', 'cores', 'logical', 'ramGB', 'model', 'os', 'build', 'ubr', 'displayVersion') { [void]$sb.Append('<tr><th>' + $k + '</th><td>' + (ConvertTo-HtmlText (Get-Prop $Diff.system $k)) + '</td></tr>') } }
+    if ($Diff.system) { foreach ($r in (Get-SystemRows $Diff.system)) { [void]$sb.Append('<tr><th>' + (ConvertTo-HtmlText $r[0]) + '</th><td>' + (ConvertTo-HtmlText $r[1]) + '</td></tr>') } }
     [void]$sb.Append('</table>')
     [void]$sb.Append('<h2>Restore point</h2><table><tr><th>Name</th><th>Created (UTC)</th><th>Status</th></tr><tr><td>')
     if ($rp) { [void]$sb.Append((ConvertTo-HtmlText $rp['name']) + '</td><td>' + (ConvertTo-HtmlText $rp['createdUtc']) + '</td><td>' + $(if ($rp['ok']) { 'Created and verified' } else { 'Exception (instructor review)' })) }
@@ -246,6 +246,43 @@ function Protect-PersonalText {
         $t = [regex]::Replace($t, '(?i)\b' + [regex]::Escape($env:USERNAME) + '\b', '[user]')
     }
     return $t
+}
+
+function Get-SystemRows {
+    # The System table of the report: name and value, only for what this PC reported.
+    param($System)
+    $rows = New-Object System.Collections.Generic.List[object]
+    $add = { param($n, $v) $t = ([string]$v).Trim(' ', ','); if ($t) { $rows.Add(@($n, $t)) } }
+    $hw = Get-Prop $System 'hardware'
+    & $add 'PC' ((@((Get-Prop $System 'model'), (Get-Prop $hw 'formFactor')) | Where-Object { $_ }) -join ', ')
+    $c = Get-Prop $hw 'cpu'
+    & $add 'Processor' ('{0}, {1} cores, {2} threads' -f (Get-Prop $System 'cpu'), (Get-Prop $System 'cores'), (Get-Prop $System 'logical'))
+    if ($c) { & $add 'Processor details' ('{0} MHz base, {1} MB L2 cache, {2} MB L3 cache' -f (Get-Prop $c 'baseMHz'), (Get-Prop $c 'l2CacheMB'), (Get-Prop $c 'l3CacheMB')) }
+    & $add 'Memory (RAM)' ('{0} GB' -f (Get-Prop $System 'ramGB'))
+    $m = Get-Prop $hw 'memory'
+    if ($m) {
+        $n = 0
+        foreach ($x in @(Get-Prop $m 'modules')) {
+            if (-not $x) { continue }
+            $n++; $sp = Get-Prop $x 'runningMTs'; if (-not $sp) { $sp = Get-Prop $x 'standardMTs' }
+            & $add "RAM module $n" ((@("$(Get-Prop $x 'sizeGB') GB", (Get-Prop $x 'type'), $(if ($sp) { "$sp MT/s" }), $(if ((Get-Prop $x 'standardMTs') -and (Get-Prop $x 'standardMTs') -ne $sp) { "standard $(Get-Prop $x 'standardMTs') MT/s" })) | Where-Object { $_ }) -join ', ')
+        }
+        if (Get-Prop $m 'slots') { & $add 'RAM slots' ('{0} used of {1}' -f $n, (Get-Prop $m 'slots')) }
+    }
+    foreach ($x in @(Get-Prop $hw 'graphics')) { if ($x) { & $add 'Graphics' ((@((Get-Prop $x 'name'), $(if (Get-Prop $x 'memoryGB') { "$(Get-Prop $x 'memoryGB') GB" }), (Get-Prop $x 'screen')) | Where-Object { $_ }) -join ', ') } }
+    & $add 'Motherboard' (Get-Prop $hw 'motherboard')
+    $f = Get-Prop $hw 'firmware'
+    if ($f) { & $add 'BIOS' ((@((Get-Prop $f 'version'), (Get-Prop $f 'date')) | Where-Object { $_ }) -join ', ') }
+    foreach ($x in @(Get-Prop $hw 'disks')) { if ($x) { & $add $(if (Get-Prop $x 'hasWindows') { 'Disk with Windows' } else { 'Other disk' }) ((@((Get-Prop $x 'model'), (Get-Prop $x 'type'), (Get-Prop $x 'connection'), "$(Get-Prop $x 'sizeGB') GB", (Get-Prop $x 'health')) | Where-Object { $_ }) -join ', ') } }
+    $d = Get-Prop $hw 'windowsDrive'
+    if ($d) { & $add 'Windows drive space' ('{0} GB free of {1} GB' -f (Get-Prop $d 'freeGB'), (Get-Prop $d 'sizeGB')) }
+    $p = Get-Prop $hw 'power'
+    if ($p) { & $add 'Power plan' ('{0}, {1}' -f (Get-Prop $p 'plan'), $(if (Get-Prop $p 'onBattery') { 'on battery' } else { 'plugged in' })) }
+    if (Get-Prop $hw 'pageFileMB') { & $add 'Page file' ("$(Get-Prop $hw 'pageFileMB') MB") }
+    $v = Get-Prop $hw 'virtualizationSecurity'
+    if ($v) { & $add 'Memory integrity' $(if (Get-Prop $v 'memoryIntegrity') { 'On' } else { 'Off' }) }
+    & $add 'Windows' ('{0} {1}, build {2}.{3}' -f (Get-Prop $System 'os'), (Get-Prop $System 'displayVersion'), (Get-Prop $System 'build'), (Get-Prop $System 'ubr'))
+    return , $rows.ToArray()
 }
 
 function Copy-ProtectedText {

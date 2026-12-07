@@ -248,18 +248,77 @@ function Get-OptionalTweakState {
     }
 }
 
+function ConvertTo-HardwareText {
+    # Makers often leave placeholder text in these fields. Returns $null for those.
+    param([AllowNull()][AllowEmptyString()][string]$Text)
+    $t = ([string]$Text -replace '[\x00-\x1f]', ' ' -replace '\s+', ' ').Trim()
+    if (-not $t -or $t -match '^(to be filled.*|default string|system (manufacturer|product name|version)|not (applicable|available|specified)|unknown|none|n/a|o\.?e\.?m\.?|undefined|[0x.\- ]+)$') { return $null }
+    return $t
+}
+
+function Get-HardwareInfo {
+    # The parts that explain performance. Never reads serial numbers, network addresses, disk labels or USB drives.
+    # Each part is read on its own: one that a PC does not report stays empty and never stops the step.
+    $h = [ordered]@{ formFactor = $null; cpu = $null; memory = $null; graphics = @(); motherboard = $null; firmware = $null; disks = @(); windowsDrive = $null; power = $null; pageFileMB = $null; virtualizationSecurity = $null }
+    try { $p = Get-PcProfile; $h.formFactor = $(if ($p.IsVM) { 'Virtual machine' } elseif ($p.IsLaptop) { 'Laptop' } else { 'Desktop' }) } catch { }
+    try {
+        $c = Get-CimInstance -ClassName Win32_Processor -ErrorAction Stop | Select-Object -First 1
+        $h.cpu = [ordered]@{ baseMHz = [int]$c.MaxClockSpeed; l2CacheMB = [math]::Round($c.L2CacheSize / 1024, 1); l3CacheMB = [math]::Round($c.L3CacheSize / 1024, 1) }
+    } catch { }
+    try {
+        $types = @{ 20 = 'DDR'; 21 = 'DDR2'; 24 = 'DDR3'; 26 = 'DDR4'; 27 = 'LPDDR'; 28 = 'LPDDR2'; 29 = 'LPDDR3'; 30 = 'LPDDR4'; 34 = 'DDR5'; 35 = 'LPDDR5' }
+        $m = @(Get-CimInstance -ClassName Win32_PhysicalMemory -ErrorAction Stop)
+        $slots = 0; try { $slots = [int](Get-CimInstance -ClassName Win32_PhysicalMemoryArray -ErrorAction Stop | Where-Object { $_.Use -eq 3 } | Measure-Object MemoryDevices -Sum).Sum } catch { }
+        $h.memory = [ordered]@{ slots = $slots; modules = @($m | ForEach-Object {
+            [ordered]@{ sizeGB = [math]::Round($_.Capacity / 1GB, 1); type = $(if ($types.ContainsKey([int]$_.SMBIOSMemoryType)) { $types[[int]$_.SMBIOSMemoryType] } else { $null }); standardMTs = $(if ($_.Speed) { [int]$_.Speed } else { $null }); runningMTs = $(if ($_.ConfiguredClockSpeed) { [int]$_.ConfiguredClockSpeed } else { $null }) } }) }
+    } catch { }
+    try {
+        # Win32_VideoController cannot report more than 4 GB; the driver's own registry value can.
+        $vram = @{}
+        Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^\d{4}$' } | ForEach-Object {
+            $n = $_.GetValue('DriverDesc'); $q = $_.GetValue('HardwareInformation.qwMemorySize'); if ($n -and $q -is [long]) { $vram[[string]$n] = $q } }
+        $h.graphics = @(Get-CimInstance -ClassName Win32_VideoController -ErrorAction Stop | Where-Object { $_.PNPDeviceID -notlike 'ROOT\*' } | ForEach-Object {   # ROOT = virtual screens made by software
+            $b = if ($vram.ContainsKey([string]$_.Name)) { $vram[[string]$_.Name] } else { $_.AdapterRAM }
+            [ordered]@{ name = ConvertTo-HardwareText $_.Name; memoryGB = $(if ($b) { [math]::Round($b / 1GB, 1) } else { $null }); driver = [string]$_.DriverVersion
+                screen = $(if ($_.CurrentHorizontalResolution) { '{0} x {1}, {2} Hz' -f $_.CurrentHorizontalResolution, $_.CurrentVerticalResolution, $_.CurrentRefreshRate } else { $null }) } })
+    } catch { }
+    try { $b = Get-CimInstance -ClassName Win32_BaseBoard -ErrorAction Stop | Select-Object -First 1; $h.motherboard = ConvertTo-HardwareText ('{0} {1}' -f (ConvertTo-HardwareText $b.Manufacturer), (ConvertTo-HardwareText $b.Product)) } catch { }
+    try { $b = Get-CimInstance -ClassName Win32_BIOS -ErrorAction Stop | Select-Object -First 1; $h.firmware = [ordered]@{ version = ConvertTo-HardwareText $b.SMBIOSBIOSVersion; date = $(if ($b.ReleaseDate) { $b.ReleaseDate.ToString('yyyy-MM-dd') } else { $null }) } } catch { }
+    try {
+        $ns = 'root\Microsoft\Windows\Storage'
+        $win = $null; try { $win = [string](Get-CimInstance -Namespace $ns -ClassName MSFT_Partition -ErrorAction Stop | Where-Object { [string]$_.DriveLetter -eq $env:SystemDrive.Substring(0, 1) } | Select-Object -First 1).DiskNumber } catch { }
+        $bus = @{ 3 = 'ATA'; 8 = 'RAID'; 10 = 'SAS'; 11 = 'SATA'; 12 = 'SD'; 13 = 'MMC'; 17 = 'NVMe'; 19 = 'UFS' }
+        $h.disks = @(Get-CimInstance -Namespace $ns -ClassName MSFT_PhysicalDisk -ErrorAction Stop | Where-Object { [int]$_.BusType -ne 7 -or [string]$_.DeviceId -eq $win } | ForEach-Object {
+            [ordered]@{ model = ConvertTo-HardwareText $_.Model; type = $(switch ([int]$_.MediaType) { 3 { 'HDD' } 4 { 'SSD' } default { 'Unknown' } }); connection = $(if ($bus.ContainsKey([int]$_.BusType)) { $bus[[int]$_.BusType] } else { 'Other' })
+                sizeGB = [int]($_.Size / 1e9); health = $(switch ([int]$_.HealthStatus) { 0 { 'Healthy' } 1 { 'Warning' } 2 { 'Unhealthy' } default { 'Unknown' } }); hasWindows = ([string]$_.DeviceId -eq $win) } })
+    } catch { }
+    try { $d = Get-CimInstance -ClassName Win32_LogicalDisk -Filter "DeviceID='$env:SystemDrive'" -ErrorAction Stop; $h.windowsDrive = [ordered]@{ sizeGB = [int]($d.Size / 1e9); freeGB = [int]($d.FreeSpace / 1e9) } } catch { }
+    try {
+        # Only the plans Windows ships with are named; a plan with the student's own name is 'Custom'.
+        $plans = @{ '381b4222-f694-41f0-9685-ff5bb260df2e' = 'Balanced'; '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c' = 'High performance'; 'a1841308-3541-4fab-bc81-f71556f20b4a' = 'Power saver' }
+        $g = [regex]::Match(((& "$env:SystemRoot\System32\powercfg.exe" /getactivescheme) -join ' '), '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}').Value
+        $bat = @(Get-CimInstance -ClassName Win32_Battery -ErrorAction SilentlyContinue)
+        $h.power = [ordered]@{ plan = $(if ($plans.ContainsKey($g)) { $plans[$g] } else { 'Custom' }); onBattery = $(if ($bat.Count) { [int]$bat[0].BatteryStatus -eq 1 } else { $false }) }
+    } catch { }
+    try { $h.pageFileMB = [int](Get-CimInstance -ClassName Win32_PageFileUsage -ErrorAction Stop | Measure-Object AllocatedBaseSize -Sum).Sum } catch { }
+    try {
+        # Memory integrity (service 2) protects the PC but costs some processor speed.
+        $g = Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard -ErrorAction Stop
+        $h.virtualizationSecurity = [ordered]@{ running = ([int]$g.VirtualizationBasedSecurityStatus -eq 2); memoryIntegrity = (@($g.SecurityServicesRunning) -contains 2) }
+    } catch { }
+    return [pscustomobject]$h
+}
+
 function Get-SystemInfo {
     $cpu = Get-CimInstance -ClassName Win32_Processor | Select-Object -First 1
     $cs = Get-CimInstance -ClassName Win32_ComputerSystem
     $os = Get-CimInstance -ClassName Win32_OperatingSystem
     $ubr = $null; $disp = $null
     try { $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'; $ubr = [int]$cv.UBR; $disp = [string]$cv.DisplayVersion } catch { }
-    $media = @()
-    try { $media = @(Get-CimInstance -Namespace root\Microsoft\Windows\Storage -ClassName MSFT_PhysicalDisk -ErrorAction Stop | ForEach-Object { switch ([int]$_.MediaType) { 3 { 'HDD' } 4 { 'SSD' } default { 'Unknown' } } }) } catch { }
     return [pscustomobject]@{
         cpu = [string]$cpu.Name.Trim(); cores = [int]$cpu.NumberOfCores; logical = [int]$cpu.NumberOfLogicalProcessors
         ramGB = [math]::Round($cs.TotalPhysicalMemory / 1GB, 1); model = ("$($cs.Manufacturer) $($cs.Model)").Trim()
-        os = [string]$os.Caption; build = [int]$os.BuildNumber; ubr = $ubr; displayVersion = $disp; disks = $media
+        os = [string]$os.Caption; build = [int]$os.BuildNumber; ubr = $ubr; displayVersion = $disp; hardware = Get-HardwareInfo
     }
 }
 

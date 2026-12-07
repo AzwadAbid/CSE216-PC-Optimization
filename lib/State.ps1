@@ -58,6 +58,8 @@ function Get-BootId { return (Get-BootInfo).bootId }
 function ConvertTo-PlainHashtable {
     param($InputObject)
     if ($null -eq $InputObject) { return $null }
+    # Text and numbers from a list arrive wrapped and would count as [pscustomobject], which saved {"Length": 7} instead of the text.
+    if ($InputObject -is [string] -or $InputObject -is [ValueType]) { return $InputObject.PSObject.BaseObject }
     if ($InputObject -is [System.Collections.IDictionary]) {
         $h = [ordered]@{}
         foreach ($k in $InputObject.Keys) { $h[$k] = ConvertTo-PlainHashtable $InputObject[$k] }

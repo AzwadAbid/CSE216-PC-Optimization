@@ -56,9 +56,9 @@ The assignment script itself only:
 - Restarts the PC (3 times)
 - Installs and uninstalls Geekbench
 
-Nothing else. Step 4 runs Win11Debloat (pinned version) with a fixed list of app removals and settings, turns off AI features, some Windows tasks and Edge's background running, and removes Adobe Reader's update task (see `LIGHTER-PC.md`); you see the full list and confirm first. Startup apps and optional tweaks change only if you change them yourself. Animations, printing and Microsoft Defender are never touched. After step 4, Settings may show **"Some settings are managed by your organization"**: this is expected and harmless.
+Step 4 runs Win11Debloat (pinned version) with a fixed list, turns off AI features, some Windows tasks and Edge's background running, and removes Adobe Reader's update task (see `LIGHTER-PC.md`); you see the full list and confirm first. Startup apps and optional tweaks change only if you change them yourself. Animations, printing and Microsoft Defender are never touched. After step 4, Settings may show **"Some settings are managed by your organization"**: this is expected and harmless.
 
-**Privacy.** Your ZIP contains only your report, the measurements, your prediction and reflection. Your user name, PC name and full process list are removed. Geekbench results are public on browser.geekbench.com (CPU, RAM and Windows version; no name).
+**Privacy.** Your ZIP contains your report, measurements, answers, hardware details (PC model, processor, RAM, graphics, motherboard, BIOS, disks, power and security settings) and a scrambled code that identifies the PC. It leaves out serial numbers, your user name, PC name and full process list. Geekbench publishes its results and hardware details on browser.geekbench.com, without your name.
 
 ## 4. What to submit
 

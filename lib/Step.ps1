@@ -22,7 +22,7 @@ function Resolve-StudentId {
     }
     $bad = ''
     while (-not (Test-StudentId $StudentId)) {
-        Set-PageScreen 1 'Welcome' 'read' @('You will measure your PC, clean it up, and measure it again. This page guides you through every step.', 'Allow 1 to 1.5 hours. You can stop and continue later. Back up your coursework first, and keep a laptop plugged in.')
+        Set-PageScreen 1 'Welcome' 'read' @('You will measure your PC, clean it up, and measure it again. This page guides you through every step.', 'Allow 1 to 1.5 hours. You can stop and continue later. Back up your coursework first, and keep a laptop plugged in.', 'Your report includes your hardware details, such as processor, memory, graphics card and disks. It never includes serial numbers.')
         if ($StudentId) { Write-Host '  A student ID is exactly 7 digits, for example 2210345.' -ForegroundColor Yellow }
         $StudentId = Read-TypedAnswer 'Type your 7-digit student ID' -Page @{ Label = 'Your 7-digit student ID'; Hint = 'For example 2210345'; Pattern = '^[0-9]{7}$'; Error = $bad }
         $bad = 'A student ID is exactly 7 digits.'
