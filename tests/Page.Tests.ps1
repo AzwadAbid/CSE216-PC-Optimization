@@ -170,7 +170,7 @@ Describe 'Questions on the page' {
         $r = Invoke-BenchStage -Stage $Stage -Folder $f
         $script:asked.Count | Should -Be 2; @($script:asked[0]['items']).Count | Should -Be $N; $script:asked[1]['error'] | Should -Match 'numbers only'
         $r.LinkMissing | Should -BeFalse
-        $j = Get-Content -Raw "$f\dataench-$($Stage.ToLowerInvariant()).json" | ConvertFrom-Json
+        $j = Get-Content -Raw "$f\data\bench-$($Stage.ToLowerInvariant()).json" | ConvertFrom-Json
         @($j.runs).Count | Should -Be $N; $j.runs[0].single | Should -Be 2600; $j.runs[0].multi | Should -Be 7250; $j.runs[0].scoresTyped | Should -BeTrue
         if ($N -eq 2) { $j.runs[1].single | Should -Be 2610; $j.runs[1].multi | Should -Be 7300 }
     }
