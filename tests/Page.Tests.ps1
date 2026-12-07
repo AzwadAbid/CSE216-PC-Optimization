@@ -110,6 +110,17 @@ Describe 'Questions on the page' {
         ($script:sh.Seen[1] | ConvertFrom-Json).question.error | Should -Match '30'
         ($script:sh.Seen[1] | ConvertFrom-Json).question.parts[0].value | Should -Be 'too short'
     }
+    It 'shows the saved draft again when the page is refreshed, without redrawing the open page' {
+        $p = Join-Path $TestDrive 'draft2.txt'; New-AnswerTemplate -Kind Prediction -Path $p
+        Start-Page; $t = $global:CSE216Page
+        $t.Question = [ordered]@{ kind = 'answers'; parts = @([ordered]@{ key = 'PREDICTION'; label = 'x'; min = 30; value = '' }) }
+        Update-PageState 'ask'; $rev = $t.Rev
+        $t.Draft = (@{ PREDICTION = 'half an answer' } | ConvertTo-Json)
+        Save-PageDraft -Path $p -Kind Prediction
+        $s = $t.State | ConvertFrom-Json
+        $s.rev | Should -Be $rev
+        @($s.question.parts)[0].value | Should -Be 'half an answer'
+    }
     It 'saves a draft while the student types' {
         $p = Join-Path $TestDrive 'draft.txt'; New-AnswerTemplate -Kind Prediction -Path $p
         Start-Page; $global:CSE216Page.Draft = (@{ PREDICTION = 'half an answer' } | ConvertTo-Json)

@@ -20,7 +20,7 @@ header{padding-top:20px}
 #steps .past{border-color:var(--rd)}
 #steps .now{border-color:var(--ac);color:var(--fg);font-weight:700}
 main{padding-block:32px 64px}
-h1{font-size:32px;line-height:1.2;margin:0 0 4px;text-wrap:balance}
+h1{font-size:32px;line-height:1.2;margin:0 0 10px;text-wrap:balance}
 h1:focus{outline:none}
 h2{font-size:20px;margin:0 0 8px}
 p{margin:10px 0;max-width:66ch}
@@ -30,6 +30,7 @@ section{margin-top:24px}
 .note{background:var(--youb);color:var(--you);padding:14px 18px;border-radius:6px;max-width:none}
 table{border-collapse:collapse;width:100%;text-align:left}
 th,td{padding:10px 14px 10px 0;border-bottom:1px solid var(--ln);vertical-align:top;overflow-wrap:anywhere}
+th{overflow-wrap:normal}
 thead th{color:var(--mu);font-size:16px}
 td.r{font-weight:700;white-space:nowrap}
 .OK{color:var(--rd)}.NOTE{color:var(--you)}.STOP{color:var(--er)}
@@ -51,6 +52,7 @@ textarea{min-height:130px;resize:vertical}
 .hint,.count{color:var(--mu);font-size:16px;margin:6px 0 0}
 .count.ok{color:var(--rd);font-weight:600}
 .err{color:var(--er);font-weight:600}
+legend{padding:0}
 fieldset{border:0;border-bottom:1px solid var(--ln);margin:0;padding:18px 0}
 .two{display:flex;flex-wrap:wrap;gap:16px 28px;margin-top:12px}
 .radio{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:10px}
@@ -79,7 +81,7 @@ a{color:var(--ac)}
 const $ = id => document.getElementById(id);
 const STEPS = ['Check', 'Before', 'Clean up', 'Choose', 'Restart', 'After'];
 const KINDS = {read: 'Changes no settings', change: 'Changes your PC', choose: 'You decide'};
-let key = '', rev = -1, last = null, sending = false, stopped = false, misses = 0, draftTimer = 0;
+let key = '', rev = -1, last = null, sending = false, stopped = false, misses = 0, draftTimer = 0, saveDraft = null;
 
 // The key arrives in the first address. Keep it for this tab only and take it out of the address bar.
 const m = location.pathname.match(/^\/start\/([0-9a-f]{64})$/);
@@ -97,6 +99,7 @@ function el(tag, props, ...kids) {
   return e;
 }
 const list = x => Array.isArray(x) ? x : x === null || x === undefined ? [] : [x];
+const calm = t => t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase().replace('windows', 'Windows').replace('sysmain', 'SysMain') : t;
 const words = s => s.split(/\s+/).filter(w => /[\p{L}\p{M}\p{N}_]/u.test(w)).length;
 
 function block(b) {
@@ -106,7 +109,7 @@ function block(b) {
   if (b.type === 'list') return el('section', {}, el('details', {open: !b.closed}, el('summary', {}, b.title), el('ul', {class: 'cols'}, ...rows.map(r => el('li', {}, r)))));
   if (b.type === 'checks') return el('section', {class: 'wide'}, el('table', {}, el('tbody', {}, ...rows.map(r =>
     el('tr', {}, el('td', {class: 'r ' + r[0]}, {OK: 'OK', NOTE: 'Note', STOP: 'Stop'}[r[0]] || r[0]), el('th', {scope: 'row'}, r[1]), el('td', {}, r[2] || ''))))));
-  if (b.type === 'fields') return el('section', {class: 'wide'}, head, el('table', {}, el('tbody', {}, ...rows.map(r => el('tr', {}, el('th', {scope: 'row'}, r[0]), el('td', {}, r[1]))))));
+  if (b.type === 'fields') return el('section', {class: 'wide'}, head, el('table', {}, el('tbody', {}, ...rows.map(r => el('tr', {}, el('th', {scope: 'row'}, calm(r[0])), el('td', {}, r[1]))))));
   if (b.type === 'table') return el('section', {class: 'wide'}, head, el('table', {}, el('thead', {}, el('tr', {}, ...list(b.head).map(h => el('th', {scope: 'col'}, h)))),
     el('tbody', {}, ...rows.map(r => el('tr', {}, ...r.map((c, i) => i ? el('td', {}, c) : el('th', {scope: 'row'}, c)))))));
   return null;
@@ -115,9 +118,9 @@ function block(b) {
 async function send(value, draft) {
   const q = last && last.question;
   if (!q || (sending && !draft)) return;
-  if (!draft) { sending = true; clearTimeout(draftTimer); document.querySelectorAll('#ask button').forEach(b => b.disabled = true); }
+  if (!draft) { sending = true; noDraft(); document.querySelectorAll('#ask button').forEach(b => b.disabled = true); }
   try {
-    const r = await fetch('/api/answer', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSE216-Key': key}, body: JSON.stringify({id: q.id, value, draft: !!draft})});
+    const r = await fetch('/api/answer', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSE216-Key': key}, keepalive: !!draft, body: JSON.stringify({id: q.id, value, draft: !!draft})});
     if (!r.ok && r.status !== 409) throw new Error(r.status);
   } catch {
     if (!draft) { sending = false; document.querySelectorAll('#ask button').forEach(b => b.disabled = false); problem('Your answer was not sent. Check that the black window is still open, then try again.'); }
@@ -125,6 +128,9 @@ async function send(value, draft) {
   }
   if (!draft) { sending = false; poll(true); }
 }
+function noDraft() { clearTimeout(draftTimer); draftTimer = 0; saveDraft = null; }
+function flush() { const f = saveDraft; noDraft(); if (f) f(); }
+addEventListener('pagehide', flush);
 function problem(t) { let e = $('problem'); if (!e) { e = el('p', {id: 'problem', class: 'err'}); e.setAttribute('role', 'alert'); $('ask').prepend(e); } e.textContent = t; }
 const go = label => el('div', {class: 'btns'}, el('button', {class: 'main', type: 'submit'}, label));
 const onSubmit = f => e => { e.preventDefault(); f(); };
@@ -154,7 +160,7 @@ function question(q) {
   }
   if (q.kind === 'tweaks') return [el('form', {onsubmit: onSubmit(() => {
     const v = {}; for (const i of list(q.items)) v[i.id] = document.querySelector(`input[name="${i.id}"]:checked`).value; send(JSON.stringify(v));
-  })}, ...list(q.items).map(i => el('fieldset', {}, el('legend', {}, i.title.charAt(0) + i.title.slice(1).toLowerCase().replace('windows', 'Windows').replace('sysmain', 'SysMain')),
+  })}, ...list(q.items).map(i => el('fieldset', {}, el('legend', {}, calm(i.title)),
     el('p', {}, 'Turns off: ' + i.what), el('p', {}, 'Risk: ' + i.risk), el('p', {class: 'hint'}, 'Undo: ' + i.undo),
     el('div', {class: 'radio'}, ...[['SKIP', 'Skip'], ['YES', 'I will do this']].map(([v, t]) => el('label', {}, el('input', {type: 'radio', name: i.id, value: v, checked: v === 'SKIP'}), t))))), go('Continue'))];
   if (q.kind === 'answers') {
@@ -167,7 +173,7 @@ function question(q) {
     })}, ...parts.map((p, i) => {
       const c = el('p', {class: 'count', id: 'c' + i});
       const show = () => { const n = words(boxes[i].value); c.textContent = n + (n === 1 ? ' word' : ' words') + ' of at least ' + p.min; c.classList.toggle('ok', n >= p.min); };
-      const b = boxes[i] = el('textarea', {id: 'a' + i, value: p.value || '', maxLength: 6000, oninput: () => { show(); clearTimeout(draftTimer); draftTimer = setTimeout(() => send(all(), true), 1500); }});
+      const b = boxes[i] = el('textarea', {id: 'a' + i, value: p.value || '', maxLength: 6000, oninput: () => { show(); saveDraft = () => send(all(), true); if (!draftTimer) draftTimer = setTimeout(flush, 1500); }});
       if (p.min === 1) b.style.minHeight = '60px';
       b.setAttribute('aria-describedby', 'c' + i); show();
       return el('fieldset', {}, el('label', {for: 'a' + i}, p.label), b, c);
@@ -193,7 +199,7 @@ function render(s) {
   if (s.mode === 'closing' || s.mode === 'done') stopped = true;
 }
 function lost() {
-  stopped = true; clearTimeout(draftTimer); $('ask').replaceChildren(); $('wait').hidden = false; document.querySelector('.spin').hidden = true;
+  stopped = true; noDraft(); $('ask').replaceChildren(); $('wait').hidden = false; document.querySelector('.spin').hidden = true;
   $('msg').textContent = 'This page is no longer connected to the assignment. Use the newest page, or double-click START-HERE to continue. Your saved progress is not lost.';
 }
 let timer = 0;

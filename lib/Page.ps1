@@ -94,9 +94,10 @@ function Stop-Page {
 
 function Update-PageState {
     # Mode: ask (a question waits), busy (working), closing (the page is about to close), done (everything finished).
-    param([string]$Mode, [string]$Message = '')
+    # -SameRev: the open page must not redraw, but a refreshed page gets the new content.
+    param([string]$Mode, [string]$Message = '', [switch]$SameRev)
     $t = Get-PageTable
-    $t.Mode = $Mode; $t.Message = $Message; $t.Rev++
+    $t.Mode = $Mode; $t.Message = $Message; if (-not $SameRev) { $t.Rev++ }
     $t.State = [ordered]@{ rev = $t.Rev; mode = $Mode; message = $Message; studentId = $t.StudentId; screen = $t.Screen; question = $t.Question } | ConvertTo-Json -Depth 8 -Compress
 }
 
@@ -224,7 +225,12 @@ function Save-PageDraft {
     $t = Get-PageTable; $d = $t.Draft; $t.Draft = $null
     if ($null -eq $d) { return }
     $keys = if ($Kind -eq 'Prediction') { @('PREDICTION') } else { @($script:ReflectionParts.Keys) }
-    Write-PageAnswerFile -Path $Path -Kind $Kind -Map (ConvertFrom-PageMap -Text $d -Keys $keys)
+    $map = ConvertFrom-PageMap -Text $d -Keys $keys
+    Write-PageAnswerFile -Path $Path -Kind $Kind -Map $map
+    if ($t.Question -and $t.Question['parts']) {   # a refreshed page shows the saved text again
+        foreach ($p in $t.Question['parts']) { $p['value'] = $map[$p['key']] }
+        Update-PageState 'ask' -SameRev
+    }
 }
 
 function Read-PageAnswerFile {
