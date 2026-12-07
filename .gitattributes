@@ -4,3 +4,4 @@
 *.sha256 text eol=lf
 *.png binary
 tests/ export-ignore
+*.cmd text eol=crlf

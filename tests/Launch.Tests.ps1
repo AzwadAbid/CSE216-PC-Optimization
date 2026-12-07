@@ -1,4 +1,4 @@
-# Starting Run-Assignment.ps1 the way students do (right-click, Run with PowerShell): the window must
+# Starting the assignment without typing a command (START-HERE.cmd, or Run with PowerShell): the window must
 # never close before the message can be read, and a normal window must ask for administrator rights.
 BeforeAll {
     $script:root = Split-Path $PSScriptRoot -Parent
@@ -59,5 +59,25 @@ Describe 'Run-Assignment start' {
         $r = Invoke-Launch (New-ReleaseCopy 'no' $o)
         $r.Code | Should -Be 1
         $r.Out | Should -Match '(?s)choose Yes.*Press Enter to close'
+    }
+}
+
+Describe 'START-HERE.cmd' {
+    # Windows 11 "Run with PowerShell" does not bypass the default script policy, so it can never start the script.
+    It 'starts the script although the script policy is Restricted' {
+        $d = New-ReleaseCopy 'cmd (1) & x' 'function Test-IsAdmin { $true }; function Invoke-Assignment { Write-Host "STEP RAN"; return 0 }'
+        Copy-Item (Join-Path $script:root 'START-HERE.cmd') $d
+        $savedProfile = $env:USERPROFILE; $savedPolicy = $env:PSExecutionPolicyPreference; $savedAnswers = $env:CSE216_TEST_ANSWERS
+        try {
+            $env:USERPROFILE = Join-Path $d 'profile'; $env:PSExecutionPolicyPreference = 'Restricted'; $env:CSE216_TEST_ANSWERS = $null
+            $out = '' | & (Join-Path $d 'START-HERE.cmd') 2>&1 | Out-String
+        } finally { $env:USERPROFILE = $savedProfile; $env:PSExecutionPolicyPreference = $savedPolicy; $env:CSE216_TEST_ANSWERS = $savedAnswers }
+        $out | Should -Match '(?s)STEP RAN.*Press Enter to close'
+    }
+    It 'opened inside the ZIP: says Extract All and waits' {
+        $d = Join-Path $TestDrive 'cmdonly'; New-Item -ItemType Directory $d | Out-Null
+        Copy-Item (Join-Path $script:root 'START-HERE.cmd') $d
+        $out = '' | & (Join-Path $d 'START-HERE.cmd') 2>&1 | Out-String
+        $out | Should -Match '(?s)Extract All.*Press any key'
     }
 }
