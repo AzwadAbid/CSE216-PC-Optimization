@@ -38,7 +38,7 @@ Invoke-Step -Folder $folder -Body {
         foreach ($l in $r.Links) { Write-Stamp -Kind OK -Text ("Run {0}: {1}   single {2}  multi {3}" -f $l.index, $l.url, $l.single, $l.multi) }
         foreach ($e in $r.Errors) { Write-Stamp -Kind NOTE -Text $e }
         if (-not $r.LinkMissing) { break }
-        Write-Para 'A Geekbench result link is missing. Check the internet connection. RETRY runs the benchmark again. CONTINUE goes on without it (your report will show the link as missing and you lose the marks for it).' 'Yellow'
+        Write-Para 'A Geekbench result link is missing. Close other apps and check the internet connection. RETRY runs the benchmark again. CONTINUE goes on without it (your report will show the link as missing and you lose the marks for it).' 'Yellow'
         $c = Read-TypedAnswer 'Type RETRY or CONTINUE' @('RETRY', 'CONTINUE')
         if ($c -eq 'CONTINUE') { break }
     }

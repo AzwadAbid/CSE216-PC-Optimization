@@ -72,6 +72,26 @@ Describe 'Invoke-BenchStage' {
         $s.stages.benchAfter.data.linkMissing | Should -BeFalse
         Test-Path (Join-Path $f 'data\bench-after.json') | Should -BeTrue
     }
+    It 'runs Geekbench once more after a crash, following a cool-down' {
+        $f = New-TestFolder
+        $script:n = 0
+        Mock Invoke-Geekbench { $script:n++; if ($script:n -eq 1) { throw 'Geekbench exit code -1073741819' }; "https://browser.geekbench.com/v6/cpu/30$($script:n)`n Single-Core Score 1000`n Multi-Core Score 4000" }
+        $r = Invoke-BenchStage -Stage After -Folder $f
+        $r.Links.Count | Should -Be 1
+        $r.LinkMissing | Should -BeFalse
+        Should -Invoke Start-Sleep -ParameterFilter { $Seconds -eq 60 } -Times 1 -Exactly
+    }
+    It 'gives up after a second crash' {
+        Mock Invoke-Geekbench { throw 'Geekbench exit code -1073741819' }
+        $r = Invoke-BenchStage -Stage After -Folder (New-TestFolder)
+        $r.LinkMissing | Should -BeTrue
+        Should -Invoke Invoke-Geekbench -Times 2 -Exactly
+    }
+    It 'does not repeat the benchmark for an ordinary failure such as no internet' {
+        Mock Invoke-Geekbench { throw 'Geekbench exit code 1' }
+        $null = Invoke-BenchStage -Stage After -Folder (New-TestFolder)
+        Should -Invoke Invoke-Geekbench -Times 1 -Exactly
+    }
     It 'claim links stay in local-only' {
         $f = New-TestFolder
         Mock Invoke-Geekbench { "https://browser.geekbench.com/v6/cpu/77`nhttps://browser.geekbench.com/v6/cpu/77/claim?key=9`n Single-Core Score 1`n Multi-Core Score 2" }

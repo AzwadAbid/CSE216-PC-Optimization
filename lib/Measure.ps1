@@ -324,9 +324,15 @@ function Invoke-Geekbench {
 }
 
 function Invoke-GeekbenchRun {
-    param([int]$Index)
-    $text = Invoke-Geekbench
-    $r = ConvertFrom-GeekbenchOutput ([string]$text)
+    param([int]$Index, [int]$CoolDownSeconds = 60)
+    try { $text = Invoke-Geekbench } catch {
+        # A negative exit code means Geekbench itself crashed (seen once in testing, 0xC0000005): cool down and run it once more.
+        if ($_.Exception.Message -notmatch '^Geekbench exit code -\d+$') { throw }
+        Write-Host "  ....     Geekbench crashed. Trying again after a $CoolDownSeconds-second cool-down" -ForegroundColor DarkGray
+        Start-Sleep -Seconds $CoolDownSeconds
+        $text = Invoke-Geekbench
+    }
+    $r =ConvertFrom-GeekbenchOutput ([string]$text)
     if (-not (Test-GeekbenchUrl $r.Url)) { throw 'Geekbench finished but no public result link was found (upload failed?).' }
     return [pscustomobject]@{ Index = $Index; Url = $r.Url; ClaimUrl = $r.ClaimUrl; Single = $r.Single; Multi = $r.Multi; Utc = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ') }
 }
@@ -365,7 +371,7 @@ function Invoke-BenchStage {
         }
         if ($OnTick) { & $OnTick 'run' $i }
         try {
-            $r = Invoke-GeekbenchRun -Index $i
+            $r = Invoke-GeekbenchRun -Index $i -CoolDownSeconds $CoolDownSeconds
             $single = $r.Single; $multi = $r.Multi; $typed = $false
             if ($null -eq $single -or $null -eq $multi) {
                 # The free Geekbench CLI prints only the result link; the student reads the two scores off that page.
