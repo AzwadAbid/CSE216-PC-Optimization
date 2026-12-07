@@ -3,7 +3,7 @@
 #               Win11Debloat with that list (never its default mode).
 # What it changes: removes the listed Store apps (for your account only) and applies the listed
 #                  settings. It does not touch printing, animations, services, Fast Startup,
-#                  network settings or your files.
+#                  network settings or your documents.
 param([string]$StudentId)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\..\lib\Step.ps1"

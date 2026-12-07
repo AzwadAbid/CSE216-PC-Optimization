@@ -199,6 +199,8 @@ Describe 'Signed-off parameter list' {
     }
     It 'keeps apps that hold the student''s own data' {
         $apps = ($script:params.parameters[[array]::IndexOf($script:params.parameters, '-Apps') + 1]) -split ','
-        foreach ($k in 'Microsoft.MicrosoftStickyNotes', 'Microsoft.Office.OneNote', 'MSTeams', 'SpotifyAB.SpotifyMusic', 'Microsoft.WindowsSoundRecorder') { $apps | Should -Not -Contain $k }
+        foreach ($k in 'Microsoft.MicrosoftStickyNotes', 'Microsoft.WindowsSoundRecorder') { $apps | Should -Not -Contain $k }
+        # instructor decision, 7 Dec 2026: these go too
+        foreach ($k in 'Microsoft.Office.OneNote', 'Microsoft.MicrosoftJournal', 'Microsoft.Todos', 'MSTeams', 'MicrosoftTeams', 'SpotifyAB.SpotifyMusic', '4DF9E0F8.Netflix', 'AmazonVideo.PrimeVideo', 'HULULLC.HULUPLUS', 'Disney.37853FC22B2CE') { $apps | Should -Contain $k }
     }
 }

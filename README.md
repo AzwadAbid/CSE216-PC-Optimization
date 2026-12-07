@@ -12,7 +12,7 @@
 - Internet for about 1 GB of downloads, about 5 GB free disk space, and a laptop **plugged in**.
 
 **Before you start**
-- **Back up your coursework** (OneDrive, Google Drive or a USB drive).
+- **Back up your coursework** (OneDrive, Google Drive or a USB drive). **Sync OneNote and To Do, and export Journal:** step 4 removes these apps, Teams, Spotify and video apps. Reinstall any you need afterwards.
 - If BitLocker or device encryption is on, step 1 asks you to save the recovery key first (account.microsoft.com/devices/recoverykey).
 - **The restore point is a safety net, not a guarantee.** System Restore occasionally fails; a missing app can be reinstalled from the Microsoft Store.
 - **Time:** about 1-1.5 hours; allow **up to 2 hours if Windows is on a mechanical hard disk (HDD)**. You can stop and continue later. Mac or Linux: set up the virtual machine first (extra 1-3 hours).

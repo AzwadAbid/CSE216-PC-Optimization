@@ -142,7 +142,7 @@ function Invoke-DebloatStep {
         Write-Host ''
         if ($skipTelemetry) { Write-Host '  Smart App Control is active on this PC, so the Windows usage-data settings stay as they are.' -ForegroundColor Gray }
         Write-Host '  Apps that are not installed, and settings your Windows version does not have, are skipped. Removed apps can be reinstalled from the Microsoft Store.' -ForegroundColor Gray
-        Write-Host '  Not changed: printing, animations, services, Fast Startup, network settings, your files.' -ForegroundColor Gray
+        Write-Host '  Not changed: printing, animations, services, Fast Startup, network settings, your documents.' -ForegroundColor Gray
         Set-Substage -Folder $Folder -Stage 'debloat' -Value 'shown'
         $a = Read-TypedAnswer 'Type YES to make these changes, or NO to stop' @('YES', 'NO')
         if ($a -ne 'YES') { throw 'Debloat cancelled. Nothing was changed. Run the same command again when you are ready.' }

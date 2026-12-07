@@ -10,7 +10,7 @@
     "CurrentUser",
     "-RemoveApps",
     "-Apps",
-    "Clipchamp.Clipchamp,Microsoft.3DBuilder,Microsoft.549981C3F5F10,Microsoft.BingFinance,Microsoft.BingFoodAndDrink,Microsoft.BingHealthAndFitness,Microsoft.BingNews,Microsoft.BingSports,Microsoft.BingTranslator,Microsoft.BingTravel,Microsoft.BingWeather,XP9CXNGPPJ97XX,Microsoft.Windows.AIHub,Microsoft.PCManager,Microsoft.MicrosoftPCManager,Microsoft.Getstarted,Microsoft.Messaging,Microsoft.Microsoft3DViewer,Microsoft.MicrosoftOfficeHub,Microsoft.MicrosoftPowerBIForWindows,Microsoft.MicrosoftSolitaireCollection,Microsoft.MixedReality.Portal,Microsoft.NetworkSpeedTest,Microsoft.Office.Sway,Microsoft.OneConnect,Microsoft.Print3D,Microsoft.PowerAutomateDesktop,Microsoft.SkypeApp,Microsoft.Windows.DevHome,Microsoft.WindowsAlarms,Microsoft.WindowsFeedbackHub,Microsoft.WindowsMaps,Microsoft.XboxApp,Microsoft.ZuneVideo,MicrosoftCorporationII.MicrosoftFamily,MicrosoftCorporationII.QuickAssist,ACGMediaPlayer,ActiproSoftwareLLC,AdobeSystemsIncorporated.AdobePhotoshopExpress,Amazon.com.Amazon,Asphalt8Airborne,AutodeskSketchBook,CaesarsSlotsFreeCasino,COOKINGFEVER,CyberLinkMediaSuiteEssentials,DisneyMagicKingdoms,DrawboardPDF,Duolingo-LearnLanguagesforFree,FACEBOOK.FACEBOOK,FarmVille2CountryEscape,Flipboard,HiddenCity,iHeartRadio,Facebook.Instagram,king.com.BubbleWitch3Saga,king.com.CandyCrushSaga,king.com.CandyCrushSodaSaga,LinkedInforWindows,MarchofEmpires,NYTCrossword,OneCalendar,PandoraMediaInc,PhototasticCollage,PicsArt-PhotoStudio,PolarrPhotoEditorAcademicEdition,flaregamesGmbH.RoyalRevolt,Sidia.LiveWallpaper,SlingTV,BytedancePte.Ltd.TikTok,TuneInRadio,WinZipUniversal",
+    "Clipchamp.Clipchamp,Microsoft.3DBuilder,Microsoft.549981C3F5F10,Microsoft.BingFinance,Microsoft.BingFoodAndDrink,Microsoft.BingHealthAndFitness,Microsoft.BingNews,Microsoft.BingSports,Microsoft.BingTranslator,Microsoft.BingTravel,Microsoft.BingWeather,XP9CXNGPPJ97XX,Microsoft.Windows.AIHub,Microsoft.PCManager,Microsoft.MicrosoftPCManager,Microsoft.Getstarted,Microsoft.Messaging,Microsoft.Microsoft3DViewer,Microsoft.MicrosoftOfficeHub,Microsoft.MicrosoftPowerBIForWindows,Microsoft.MicrosoftSolitaireCollection,Microsoft.MixedReality.Portal,Microsoft.NetworkSpeedTest,Microsoft.Office.Sway,Microsoft.OneConnect,Microsoft.Print3D,Microsoft.PowerAutomateDesktop,Microsoft.SkypeApp,Microsoft.Windows.DevHome,Microsoft.WindowsAlarms,Microsoft.WindowsFeedbackHub,Microsoft.WindowsMaps,Microsoft.XboxApp,Microsoft.ZuneVideo,MicrosoftCorporationII.MicrosoftFamily,MicrosoftCorporationII.QuickAssist,Microsoft.Office.OneNote,Microsoft.MicrosoftJournal,Microsoft.Todos,MSTeams,MicrosoftTeams,ACGMediaPlayer,ActiproSoftwareLLC,AdobeSystemsIncorporated.AdobePhotoshopExpress,Amazon.com.Amazon,Asphalt8Airborne,AutodeskSketchBook,CaesarsSlotsFreeCasino,COOKINGFEVER,CyberLinkMediaSuiteEssentials,DisneyMagicKingdoms,DrawboardPDF,Duolingo-LearnLanguagesforFree,FACEBOOK.FACEBOOK,FarmVille2CountryEscape,Flipboard,HiddenCity,iHeartRadio,Facebook.Instagram,king.com.BubbleWitch3Saga,king.com.CandyCrushSaga,king.com.CandyCrushSodaSaga,LinkedInforWindows,MarchofEmpires,NYTCrossword,OneCalendar,PandoraMediaInc,PhototasticCollage,PicsArt-PhotoStudio,PolarrPhotoEditorAcademicEdition,flaregamesGmbH.RoyalRevolt,Sidia.LiveWallpaper,SlingTV,BytedancePte.Ltd.TikTok,TuneInRadio,WinZipUniversal,SpotifyAB.SpotifyMusic,4DF9E0F8.Netflix,AmazonVideo.PrimeVideo,HULULLC.HULUPLUS,Disney.37853FC22B2CE",
     "-DisableTelemetry",
     "-DisableSuggestions",
     "-DisableEdgeAds",
@@ -65,6 +65,11 @@
     "Removes app (if installed): Movies & TV",
     "Removes app (if installed): Family",
     "Removes app (if installed): Quick Assist",
+    "Removes app (if installed): OneNote (Store app; notes not synced are lost)",
+    "Removes app (if installed): Journal (journals saved only on this PC are lost)",
+    "Removes app (if installed): Microsoft To Do (lists not synced are lost)",
+    "Removes app (if installed): Microsoft Teams (work or school)",
+    "Removes app (if installed): Microsoft Teams (personal)",
     "Removes app (if installed): ACG Player",
     "Removes app (if installed): Actipro apps (Code Writer)",
     "Removes app (if installed): Adobe Express Photos",
@@ -100,6 +105,11 @@
     "Removes app (if installed): TikTok",
     "Removes app (if installed): TuneIn Radio",
     "Removes app (if installed): WinZip Universal",
+    "Removes app (if installed): Spotify (Store app; offline downloads are lost)",
+    "Removes app (if installed): Netflix (offline downloads are lost)",
+    "Removes app (if installed): Prime Video (offline downloads are lost)",
+    "Removes app (if installed): Hulu (offline downloads are lost)",
+    "Removes app (if installed): Disney+ (offline downloads are lost)",
     "Changes setting: Disable telemetry, tracking & targeted ads, and turn off eight Windows usage-data tasks",
     "Changes setting: Disable tips, tricks & suggested content throughout Windows",
     "Changes setting: Disable ads, suggestions and newsfeed in Edge",
@@ -143,46 +153,6 @@
     {
       "item": "Microsoft.MicrosoftStickyNotes",
       "reason": "notes stored on the PC would be deleted"
-    },
-    {
-      "item": "Microsoft.Office.OneNote",
-      "reason": "notes stored on the PC would be deleted"
-    },
-    {
-      "item": "Microsoft.MicrosoftJournal",
-      "reason": "notes stored on the PC would be deleted"
-    },
-    {
-      "item": "Microsoft.Todos",
-      "reason": "task lists stored on the PC would be deleted"
-    },
-    {
-      "item": "MSTeams",
-      "reason": "used for classes and meetings"
-    },
-    {
-      "item": "MicrosoftTeams",
-      "reason": "used for chats and calls"
-    },
-    {
-      "item": "SpotifyAB.SpotifyMusic",
-      "reason": "offline downloads would be deleted"
-    },
-    {
-      "item": "4DF9E0F8.Netflix",
-      "reason": "offline downloads would be deleted"
-    },
-    {
-      "item": "AmazonVideo.PrimeVideo",
-      "reason": "offline downloads would be deleted"
-    },
-    {
-      "item": "HULULLC.HULUPLUS",
-      "reason": "offline downloads would be deleted"
-    },
-    {
-      "item": "Disney.37853FC22B2CE",
-      "reason": "offline downloads would be deleted"
     }
   ]
 }
