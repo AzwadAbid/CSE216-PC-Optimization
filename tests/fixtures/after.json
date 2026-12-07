@@ -97,6 +97,7 @@
   },
   "optional": {
     "AnimationsOn": true,
+    "TransparencyOn": true,
     "SearchIndexing": "Auto/Running",
     "SysMain": "Auto/Running",
     "UpdatePaused": false,

@@ -22,7 +22,9 @@
     "-DisableWidgets",
     "-HideChat",
     "-ShowKnownFileExt",
-    "-Hide3dObjects"
+    "-Hide3dObjects",
+    "-DisableDVR",
+    "-DisableDeliveryOptimization"
   ],
   "humanList": [
     "Removes app (if installed): Microsoft Clipchamp",
@@ -107,7 +109,10 @@
     "Changes setting: Disable widgets on the taskbar & lock screen",
     "Changes setting: Hide Chat (meet now) icon on the taskbar",
     "Changes setting: Show file extensions for known file types",
-    "Changes setting: Hide '3D objects' folder under 'This PC'"
+    "Changes setting: Hide '3D objects' folder under 'This PC'",
+    "Changes setting: Disable Xbox game/screen recording",
+    "Changes setting: Disable sharing downloaded updates with other PCs",
+    "Changes setting: Stop Microsoft Edge running in the background and starting early at sign-in (Edge stays installed)"
   ],
   "excluded": [
     {

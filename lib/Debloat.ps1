@@ -40,6 +40,13 @@ function Invoke-Win11Debloat {
     return $LASTEXITCODE
 }
 
+function Set-EdgeBackgroundOff {
+    # Win11Debloat has no switch for this. Two Edge policies: no early start at sign-in, no running after the last window closes.
+    param([string]$Key = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge')
+    if (-not (Test-Path $Key)) { New-Item -Path $Key -Force | Out-Null }
+    foreach ($n in 'StartupBoostEnabled', 'BackgroundModeEnabled') { New-ItemProperty -Path $Key -Name $n -Value 0 -PropertyType DWord -Force | Out-Null }
+}
+
 function Test-DebloatApplied {
     # Spot-check two settings from the list (file extensions shown, Bing search off).
     try {
@@ -57,7 +64,7 @@ function Invoke-DebloatStep {
     $dataPath = Join-Path $Folder 'data\debloat.json'
 
     if (-not (Test-SubstageReached $sub 'confirmed')) {
-        Write-Host '  Win11Debloat (pinned, commit ' -NoNewline -ForegroundColor Gray
+        Write-Host '  This step (Win11Debloat, pinned, commit ' -NoNewline -ForegroundColor Gray
         Write-Host $p.commit.Substring(0, 7) -NoNewline -ForegroundColor White
         Write-Host ') will make exactly these changes:' -ForegroundColor Gray
         Write-Host ''
@@ -86,6 +93,7 @@ function Invoke-DebloatStep {
         Write-Host '  ....     Running Win11Debloat (a few minutes; the taskbar may flicker)' -ForegroundColor DarkGray
         $code = Invoke-Win11Debloat -Arguments $args0 -LogPath (Join-Path $lo 'win11debloat.log')
         if ($code -ne 0) { throw "Win11Debloat stopped with exit code $code. Run the same command again; if it fails twice, reply on the Classroom assignment." }
+        Set-EdgeBackgroundOff
         Set-Substage -Folder $Folder -Stage 'debloat' -Value 'ran'
         $sub = 'ran'
     }

@@ -20,6 +20,7 @@ BeforeAll {
         Mock Test-DebloatApplied { $true }
         $script:args = $null
         Mock Invoke-Win11Debloat { param($Arguments, $LogPath) $script:args = $Arguments; 0 }
+        Mock Set-EdgeBackgroundOff { }
     }
 }
 
@@ -43,6 +44,24 @@ Describe 'Invoke-DebloatStep' {
         $script:args | Should -Be $script:params.parameters
         $script:args | Should -Not -Contain '-RunDefaults'
         $script:args | Should -Not -Contain '-CreateRestorePoint'
+    }
+    It 'game recording and update sharing are on the list, and Edge background running is turned off once' {
+        $f = New-TestFolder
+        Invoke-DebloatStep -Folder $f -ParamsPath $script:paramsPath
+        $script:args | Should -Contain '-DisableDVR'
+        $script:args | Should -Contain '-DisableDeliveryOptimization'
+        Should -Invoke Set-EdgeBackgroundOff -Times 1 -Exactly
+        ($script:params.humanList -join '|') | Should -Match 'Stop Microsoft Edge running in the background'
+        ($script:params.humanList -join '|') | Should -Match 'game/screen recording'
+        ($script:params.humanList -join '|') | Should -Match 'sharing downloaded updates'
+    }
+    It 'Set-EdgeBackgroundOff writes the two Edge policies and nothing else' {
+        $k = "TestRegistry:\Edge$(Get-Random)"
+        & (Get-Command Set-EdgeBackgroundOff -CommandType Function).ScriptBlock -Key $k
+        $p = Get-ItemProperty $k
+        $p.StartupBoostEnabled | Should -Be 0
+        $p.BackgroundModeEnabled | Should -Be 0
+        (Get-Item $k).ValueCount | Should -Be 2
     }
     It 're-verifies the hash right before execution' {
         $f = New-TestFolder

@@ -5,9 +5,12 @@ $script:KeepPattern = '\b(Microsoft|Intel|AMD|Advanced Micro Devices|NVIDIA|Real
 $script:PrinterPattern = '\b(HP|HP Inc|Hewlett[- ]Packard|Epson|Seiko Epson|Canon|Brother)\b'
 $script:ApprovedBase = 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved'
 
+$script:SuggestPattern = '\bTeams\b|MicrosoftEdgeAutoLaunch|\bMicrosoft Edge\b'   # Microsoft apps that are safe to stop at sign-in
+
 function Get-StartupTag {
     param([string]$Name, [string]$Publisher)
     $s = "$Name $Publisher"
+    if ($Name -match $script:SuggestPattern) { return 'Suggest' }
     if ($s -match $script:KeepPattern) { return 'Keep' }
     if ($s -match $script:PrinterPattern) { return 'KeepIfPrinter' }
     return 'None'

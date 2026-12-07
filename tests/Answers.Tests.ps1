@@ -69,7 +69,7 @@ Describe 'Answer templates' {
 
 Describe 'Get-OptionalTweakList' {
     It 'exact order on a desktop' {
-        (Get-OptionalTweakList -IsLaptop:$false).Id | Should -Be @('animations', 'searchIndexing', 'sysMain', 'pauseUpdates', 'ultimatePlan')
+        (Get-OptionalTweakList -IsLaptop:$false).Id | Should -Be @('animations', 'transparency', 'searchIndexing', 'sysMain', 'pauseUpdates', 'ultimatePlan')
     }
     It 'laptop does not see Ultimate Performance' {
         (Get-OptionalTweakList -IsLaptop:$true).Id | Should -Not -Contain 'ultimatePlan'

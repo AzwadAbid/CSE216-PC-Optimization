@@ -227,6 +227,8 @@ function Get-ServiceBrief {
 function Get-OptionalTweakState {
     $anim = $true
     try { $anim = ((Get-ItemProperty 'HKCU:\Control Panel\Desktop\WindowMetrics' -Name MinAnimate -ErrorAction Stop).MinAnimate -ne '0') } catch { }
+    $transp = $true
+    try { $transp = ([int](Get-ItemProperty 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name EnableTransparency -ErrorAction Stop).EnableTransparency -ne 0) } catch { }
     $paused = $false
     try {
         $exp = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' -Name PauseUpdatesExpiryTime -ErrorAction Stop).PauseUpdatesExpiryTime
@@ -236,6 +238,7 @@ function Get-OptionalTweakState {
     try { $plan = [string](Get-CimInstance -Namespace root\cimv2\power -ClassName Win32_PowerPlan -Filter 'IsActive=True' -ErrorAction Stop).InstanceID } catch { }
     return [pscustomobject]@{
         AnimationsOn   = [bool]$anim
+        TransparencyOn = [bool]$transp
         SearchIndexing = Get-ServiceBrief 'WSearch'
         SysMain        = Get-ServiceBrief 'SysMain'
         UpdatePaused   = [bool]$paused

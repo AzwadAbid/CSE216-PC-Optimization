@@ -72,6 +72,7 @@ Describe 'ConvertTo-ReportHtml' {
         $first = [regex]::Match($h, '<p[^>]*>(.*?)</p>', 'Singleline').Groups[1].Value
         $first | Should -Match 'No marks are given or lost'
         $h | Should -Not -Match '<script'
+        $h | Should -Match '<td>TransparencyOn</td>'
     }
     It 'shows the restore point exception banner' {
         $f = New-FilledFolder -Exception

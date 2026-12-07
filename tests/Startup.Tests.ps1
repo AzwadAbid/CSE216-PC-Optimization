@@ -51,6 +51,11 @@ Describe 'Get-TaskManagerStartupItems' {
         ($all | Where-Object Name -eq 'HP Smart').Tag | Should -Be 'KeepIfPrinter'
         ($all | Where-Object Name -eq 'Discord').Tag | Should -Be 'None'
     }
+    It 'Teams and Edge are suggested to turn off, although Microsoft makes them' {
+        Get-StartupTag -Name 'Microsoft Teams' -Publisher 'Microsoft Corporation' | Should -Be 'Suggest'
+        Get-StartupTag -Name 'MicrosoftEdgeAutoLaunch_0A1B2C' -Publisher 'Microsoft Corporation' | Should -Be 'Suggest'
+        Get-StartupTag -Name 'SecurityHealth' -Publisher 'Microsoft Corporation' | Should -Be 'Keep'
+    }
     It 'security vendor is Keep' {
         Get-StartupTag -Name 'ESET GUI' -Publisher 'ESET, spol. s r.o.' | Should -Be 'Keep'
         Get-StartupTag -Name 'Realtek HD Audio' -Publisher 'Realtek Semiconductor' | Should -Be 'Keep'

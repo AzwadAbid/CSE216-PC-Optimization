@@ -17,8 +17,8 @@ function Write-StartupTable {
     foreach ($i in ($Items | Sort-Object @{ e = { -not $_.Enabled } }, Name)) {
         $n = if ($i.Name.Length -gt 33) { $i.Name.Substring(0, 33) } else { $i.Name }
         $st = if ($i.Enabled) { 'Enabled' } else { 'Disabled' }
-        $adv = switch ($i.Tag) { 'Keep' { 'keep: hardware/security/your files' } 'KeepIfPrinter' { 'keep if you use a printer' } default { 'your choice' } }
-        $col = switch ($i.Tag) { 'Keep' { 'Green' } 'KeepIfPrinter' { 'Yellow' } default { 'White' } }
+        $adv = switch ($i.Tag) { 'Keep' { 'keep: hardware/security/your files' } 'KeepIfPrinter' { 'keep if you use a printer' } 'Suggest' { 'can be off; still opens when you click' } default { 'your choice' } }
+        $col = switch ($i.Tag) { 'Keep' { 'Green' } 'KeepIfPrinter' { 'Yellow' } 'Suggest' { 'Cyan' } default { 'White' } }
         Write-Host ('  {0,-34} ' -f $n) -NoNewline -ForegroundColor White
         Write-Host ('{0,-9} ' -f $st) -NoNewline -ForegroundColor $(if ($i.Enabled) { 'Cyan' } else { 'DarkGray' })
         Write-Host $adv -ForegroundColor $col

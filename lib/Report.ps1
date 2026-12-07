@@ -194,7 +194,7 @@ function ConvertTo-ReportHtml {
     foreach ($r in @($Diff.appsRemoved)) { [void]$sb.Append('<tr><td>App: ' + (ConvertTo-HtmlText $r) + '</td><td>removed by debloat</td></tr>') }
     [void]$sb.Append('</table><p>Startup apps enabled: ' + (ConvertTo-HtmlText $Diff.startup.enabledBefore) + ' before, ' + (ConvertTo-HtmlText $Diff.startup.enabledAfter) + ' after. Apps removed by debloat: ' + @($Diff.appsRemoved).Count + '.</p>')
     [void]$sb.Append('<h2>Optional tweaks (detected state)</h2><table><tr><th>Setting</th><th>Before</th><th>After</th></tr>')
-    foreach ($k in 'AnimationsOn', 'SearchIndexing', 'SysMain', 'UpdatePaused', 'UltimatePlan') {
+    foreach ($k in 'AnimationsOn', 'TransparencyOn', 'SearchIndexing', 'SysMain', 'UpdatePaused', 'UltimatePlan') {
         [void]$sb.Append('<tr><td>' + $k + '</td><td>' + (ConvertTo-HtmlText (Get-Prop $Diff.optional.before $k)) + '</td><td>' + (ConvertTo-HtmlText (Get-Prop $Diff.optional.after $k)) + '</td></tr>')
     }
     [void]$sb.Append('</table><h2>Printing</h2><p>Print Spooler and printers: ' + $(if ($Diff.printing.affected) { 'CHANGED - see the warning at the top.' } else { 'unchanged.' }) + '</p>')

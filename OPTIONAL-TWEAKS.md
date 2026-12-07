@@ -18,7 +18,17 @@ If you are unsure, type `SKIP`. Skipping everything is completely fine.
 | **How to undo** | Switch the same setting back **On**. |
 | **Default** | Animations stay **ON** unless you choose this. |
 
-### 2. Disable Windows Search indexing
+### 2. Turn off transparency effects
+
+| | |
+|---|---|
+| **What it disables** | The see-through look of the taskbar, Start and some windows. |
+| **Risk** | No security risk. Only the look changes. |
+| **How to apply** | Settings > Personalization > Colors > Transparency effects: **Off**. |
+| **How to undo** | Switch the same setting back **On**. |
+| **Default** | Transparency stays as it is unless you choose this. |
+
+### 3. Disable Windows Search indexing
 
 | | |
 |---|---|
@@ -28,7 +38,7 @@ If you are unsure, type `SKIP`. Skipping everything is completely fine.
 | **How to undo** | Same place: Startup type **Automatic (Delayed Start)**, click **Start**. |
 | **Default** | Search indexing stays **ON** unless you choose this. |
 
-### 3. Disable SysMain
+### 4. Disable SysMain
 
 | | |
 |---|---|
@@ -38,7 +48,7 @@ If you are unsure, type `SKIP`. Skipping everything is completely fine.
 | **How to undo** | Startup type **Automatic** > **Start**. |
 | **Default** | SysMain stays **ON** unless you choose this. |
 
-### 4. Pause Windows Update for 7 days
+### 5. Pause Windows Update for 7 days
 
 | | |
 |---|---|
@@ -48,7 +58,7 @@ If you are unsure, type `SKIP`. Skipping everything is completely fine.
 | **How to undo** | Settings > Windows Update > **Resume updates**. |
 | **Default** | Updates keep running unless you choose this. |
 
-### 5. Ultimate Performance power plan (desktops only)
+### 6. Ultimate Performance power plan (desktops only)
 
 Step 6 does not show this on laptops.
 

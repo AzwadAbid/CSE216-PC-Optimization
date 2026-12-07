@@ -116,6 +116,13 @@ function Get-OptionalTweakList {
             Default = 'Animations stay ON unless you choose this.'
             How = 'Settings > Accessibility > Visual effects > Animation effects: Off (Windows 10: Settings > Ease of Access > Display > Show animations: Off).'
             YesText = 'I will turn animations off myself'; SkipText = 'Keep animations on (recommended for most people)' },
+        [pscustomobject]@{ Id = 'transparency'; Title = 'TURN OFF TRANSPARENCY EFFECTS'
+            Disables = 'The see-through look of the taskbar, Start and some windows.'
+            Risk = 'No security risk. Only the look changes.'
+            Undo = 'Settings > Personalization > Colors > Transparency effects: On.'
+            Default = 'Transparency stays as it is unless you choose this.'
+            How = 'Settings > Personalization > Colors > Transparency effects: Off.'
+            YesText = 'I will turn transparency off myself'; SkipText = 'Keep transparency as it is' },
         [pscustomobject]@{ Id = 'searchIndexing'; Title = 'DISABLE WINDOWS SEARCH INDEXING'
             Disables = 'The Windows Search service that indexes your files and mail.'
             Risk = 'No security risk. Searching files, Start and Outlook becomes slow and may miss file contents.'
