@@ -35,7 +35,7 @@ Invoke-Step -Folder $folder -Body {
     $before = @(Get-TaskManagerStartupItems)
     Write-HeaderCard -Step 4 -StudentId $StudentId -ExtraRows @((Format-CardRow 'STATUS' 'You turn the apps off. The script changes nothing here.'))
     $why = 'This step usually improves your PC the most. Turn off as many apps as you can. If possible, turn off all of them except your security apps.'
-    $safe = 'Nothing is uninstalled. Your programs stay on the PC and open when you click them. They only stop starting by themselves and slowing the PC down in the background.'
+    $safe = 'Nothing is uninstalled. Your programs stay on the PC and open when you click them. They only stop starting by themselves and slowing the PC down in the background. Chat apps notify you, and OneDrive or Google Drive sync your files, only after you open them.'
     $back = 'If your touchpad, sound, hotkeys or printer stops working, turn its app on again the same way: right-click it and choose Enable.'
     Write-Para ("Task Manager lists {0} startup apps on this PC ({1} enabled). {2}" -f $before.Count, @($before | Where-Object Enabled).Count, $why) 'White'
     Write-Para $safe 'White'

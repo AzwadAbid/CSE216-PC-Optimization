@@ -10,8 +10,8 @@ Is it a work or school PC (managed by an organization)?
   no  -> How much RAM does it have?
            4 GB or less   -> debloat and disabling startup apps help most (every 100 MB matters).
                              Has a hard disk (HDD)? keep SysMain ON: it preloads apps from the slow disk.
-           8 GB           -> debloat and startup apps give a smaller but visible gain at sign-in.
-           16 GB or more  -> idle RAM rarely matters; disable only launchers and updaters you do not need.
+           8 GB           -> turning off startup apps helps most; debloat adds a little.
+           16 GB or more  -> idle RAM matters less, but fewer startup apps still make sign-in faster.
          Is it shared with family?
            yes -> agree first; removed apps and startup changes affect everyone who uses it.
          Is it a laptop on battery most of the day?

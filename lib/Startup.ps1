@@ -2,9 +2,9 @@
 Set-StrictMode -Version 2.0
 
 # Everything can be off except security. Hardware: turn it on again if something stops working. Sync: files sync only while the app is open.
-$script:SecurityPattern = '\b(SecurityHealth|Windows Security|Defender|ESET|Kaspersky|Bitdefender|Avast|AVG|Norton|NortonLifeLock|Gen Digital|McAfee|Malwarebytes|Sophos|Trend Micro)\b'
-$script:SyncPattern = '\b(OneDrive|Google ?Drive(FS)?|Dropbox|iCloud(Drive)?)\b'
-$script:HardwarePattern = '\b(Intel|AMD|Advanced Micro Devices|NVIDIA|Realtek|Synaptics|ELAN|Elantech|Dolby|Waves|Conexant|Cirrus|HP|HP Inc|Hewlett[- ]Packard|Epson|Seiko Epson|Canon|Brother)\b'
+$script:SecurityPattern = '\b(SecurityHealth|Windows Security|Defender|ESET|Kaspersky|Bitdefender|Avast|AVG|Norton|NortonLifeLock|Gen Digital|McAfee|Malwarebytes|Sophos|Trend Micro|Avira|Quick ?Heal|K7|Panda|Webroot|F-Secure|WithSecure|Comodo|360 Total Security|TotalAV|Anti-?Virus|Internet Security)\b'
+$script:SyncPattern = '\b(OneDrive|Google ?Drive(FS)?|Dropbox|iCloud\w*)\b'
+$script:HardwarePattern = '\b(Intel|AMD|Advanced Micro Devices|NVIDIA|Realtek|Synaptics|ELAN|Elantech|Dolby|Waves|Conexant|Cirrus|HP|HP Inc|Hewlett[- ]Packard|Epson|Seiko Epson|Canon|Brother|Lenovo|Dell|ASUS|ASUSTeK|Acer|MSI|Micro-Star|Samsung|Huawei|Logitech|Logi|Razer|Alps|Nahimic|DTS|Fortemedia|Wacom)\b'
 $script:ApprovedBase = 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved'
 
 function Get-StartupTag {

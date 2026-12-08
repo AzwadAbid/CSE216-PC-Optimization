@@ -45,6 +45,7 @@ Describe 'Get-TaskManagerStartupItems' {
         @{ name = 'MicrosoftEdgeAutoLaunch_0A1B2C'; publisher = 'Microsoft Corporation'; advice = 'Turn off' }, @{ name = 'Amdocs thing'; publisher = 'Amdocs'; advice = 'Turn off' },
         @{ name = 'OneDrive'; publisher = 'Microsoft Corporation'; advice = 'Turn off; open it to sync your files' }, @{ name = 'GoogleDriveFS'; publisher = 'Google LLC'; advice = 'Turn off; open it to sync your files' },
         @{ name = 'Realtek HD Audio'; publisher = 'Realtek Semiconductor'; advice = 'Turn off; on again if something stops' }, @{ name = 'HP Smart'; publisher = 'HP Inc.'; advice = 'Turn off; on again if something stops' },
+        @{ name = 'Lenovo Vantage'; publisher = 'Lenovo'; advice = 'Turn off; on again if something stops' }, @{ name = 'Avira'; publisher = 'Avira Operations'; advice = 'Leave on: security' },
         @{ name = 'SecurityHealth'; publisher = 'Microsoft Corporation'; advice = 'Leave on: security' }, @{ name = 'ESET GUI'; publisher = 'ESET, spol. s r.o.'; advice = 'Leave on: security' }) {
         param($name, $publisher, $advice)
         Get-StartupAdvice (Get-StartupTag -Name $name -Publisher $publisher) | Should -Be $advice

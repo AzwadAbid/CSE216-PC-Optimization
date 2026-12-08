@@ -8,7 +8,7 @@ Your browser is often the program that uses the most memory.
 
 | Browser | What to change |
 |---|---|
-| Chrome | Settings > Performance > turn on **Memory Saver**. Step 3 already stops Chrome running after you close it. |
+| Chrome | Settings > Performance > turn on **Memory Saver**. Step 3 stops Chrome running after you close it. If you installed Chrome later: Settings > System > turn off **Continue running background apps when Google Chrome is closed**. |
 | Edge | Settings > System and performance > Performance > choose a shorter time for **Put inactive tabs to sleep**. |
 | Both | Remove extensions you do not use. Add **uBlock Origin Lite** from the browser's own extension store to block ads. |
 
@@ -28,7 +28,7 @@ Open PowerShell and run the line for the program you want. Each line installs on
 
 Keep Adobe Reader if you fill in or sign PDF forms. Uninstall the old program only when you are sure you do not need it.
 
-**Chat, meeting and music apps:** closing them saves more than replacing them. If you left WhatsApp, Discord, Teams, Zoom or Spotify on in step 4, turn it off in **Task Manager > Startup apps**. Your programs stay installed; open them when you need them.
+**Chat, meeting and music apps:** closing them saves more than replacing them. If you left WhatsApp, Discord, Teams, Zoom or Spotify on in step 4, turn it off in **Task Manager > Startup apps** (Windows 10: **Startup**). Your programs stay installed; open them when you need them.
 
 ## 3. Adobe Reader updates
 

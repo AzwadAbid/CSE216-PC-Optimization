@@ -71,7 +71,7 @@ Describe 'Invoke-DebloatStep' {
         Invoke-DebloatStep -Folder (New-TestFolder) -ParamsPath $script:paramsPath
         Should -Invoke Set-ExtraSettings -Times 1 -Exactly
         $h = $script:params.humanList -join '|'
-        foreach ($x in 'Store apps running in the background', 'Chrome and Brave', 'activity history and clipboard', 'Windows search', 'language list', 'Customer Experience') { $h | Should -Match $x }
+        foreach ($x in 'Store apps running in the background', 'Chrome and Brave', 'activity history', 'your clipboard', 'Windows search', 'diagnostic information', 'Customer Experience') { $h | Should -Match $x }
     }
     It 'Set-ExtraSettings writes every setting, and Chrome only when it is installed' {
         Mock Test-BrowserInstalled { $false }

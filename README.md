@@ -59,5 +59,6 @@ Upload the one file `<ID>_CSE216.zip` (step 6 creates it) to the Classroom assig
 
 - **The page closed or lost its connection**: double-click START-HERE. **"Restart the PC first"**: use Restart (not Shut down), log in, double-click START-HERE.
 - **Something is wrong after the changes**: Start, type *Create a restore point*, **System Restore**, choose `CSE216-Before-Tweaks`. Your files are kept. Reinstall removed apps from the Microsoft Store. To do the assignment after this, use **Start over**.
+- **Touchpad, sound or hotkeys stopped after step 4**: Task Manager, Startup apps, right-click that app, **Enable**. **An app no longer notifies you**: open it, or see `LIGHTER-PC.md`.
 - **Printing stopped**: press Win+R, `services.msc`, **Print Spooler**, **Start**.
 - **Anything else**: reply on the Classroom assignment with a photo of the screen, before the deadline.
