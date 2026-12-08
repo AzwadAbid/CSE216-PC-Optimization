@@ -125,6 +125,12 @@
     "Changes setting: Disable Xbox game/screen recording",
     "Changes setting: Disable sharing downloaded updates with other PCs",
     "Changes setting: Stop Microsoft Edge running in the background and starting early at sign-in (Edge stays installed)",
+    "Changes setting: Stop Chrome and Brave running after you close them, if you have them",
+    "Changes setting: Stop Microsoft Store apps running in the background (they stay installed; some, such as WhatsApp, may not notify you while closed)",
+    "Changes setting: Privacy: stop sending your activity history and clipboard to Microsoft's cloud",
+    "Changes setting: Privacy: keep the files in your Microsoft account out of Windows search",
+    "Changes setting: Privacy: hide your language list from websites, and app diagnostics from other apps",
+    "Changes setting: Privacy: leave the Windows Customer Experience Improvement Program",
     "Changes setting (Windows 11): Disable AI features in Microsoft Edge, Paint and Notepad (the apps stay installed)",
     "Changes setting: Turn off four Windows feedback and maps tasks",
     "Removes scheduled task (if present): the updater of Adobe Reader/Acrobat (the program stays; a copy of the task is saved)"

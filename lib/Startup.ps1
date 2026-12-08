@@ -1,19 +1,29 @@
 # lib/Startup.ps1 - the items Task Manager's Startup tab shows (spec 4.6). Read-only.
 Set-StrictMode -Version 2.0
 
-$script:KeepPattern = '\b(Microsoft|Intel|AMD|Advanced Micro Devices|NVIDIA|Realtek|Synaptics|ELAN|Elantech|Dolby|Waves|Conexant|Cirrus|Defender|ESET|Kaspersky|Bitdefender|Avast|AVG|Norton|NortonLifeLock|Gen Digital|McAfee|Malwarebytes|Sophos|Trend Micro|OneDrive)\b'
-$script:PrinterPattern = '\b(HP|HP Inc|Hewlett[- ]Packard|Epson|Seiko Epson|Canon|Brother)\b'
+# Everything can be off except security. Hardware: turn it on again if something stops working. Sync: files sync only while the app is open.
+$script:SecurityPattern = '\b(SecurityHealth|Windows Security|Defender|ESET|Kaspersky|Bitdefender|Avast|AVG|Norton|NortonLifeLock|Gen Digital|McAfee|Malwarebytes|Sophos|Trend Micro)\b'
+$script:SyncPattern = '\b(OneDrive|Google ?Drive(FS)?|Dropbox|iCloud(Drive)?)\b'
+$script:HardwarePattern = '\b(Intel|AMD|Advanced Micro Devices|NVIDIA|Realtek|Synaptics|ELAN|Elantech|Dolby|Waves|Conexant|Cirrus|HP|HP Inc|Hewlett[- ]Packard|Epson|Seiko Epson|Canon|Brother)\b'
 $script:ApprovedBase = 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved'
-
-$script:SuggestPattern = '\bTeams\b|MicrosoftEdgeAutoLaunch|\bMicrosoft Edge\b'   # Microsoft apps that are safe to stop at sign-in
 
 function Get-StartupTag {
     param([string]$Name, [string]$Publisher)
     $s = "$Name $Publisher"
-    if ($Name -match $script:SuggestPattern) { return 'Suggest' }
-    if ($s -match $script:KeepPattern) { return 'Keep' }
-    if ($s -match $script:PrinterPattern) { return 'KeepIfPrinter' }
+    if ($s -match $script:SecurityPattern) { return 'Security' }
+    if ($s -match $script:SyncPattern) { return 'Sync' }
+    if ($s -match $script:HardwarePattern) { return 'Hardware' }
     return 'None'
+}
+
+function Get-StartupAdvice {
+    param([string]$Tag)
+    switch ($Tag) {
+        'Security' { return 'Leave on: security' }
+        'Sync' { return 'Turn off; open it to sync your files' }
+        'Hardware' { return 'Turn off; on again if something stops' }
+        default { return 'Turn off' }
+    }
 }
 
 function Get-ExePathFromCommand {

@@ -1,6 +1,6 @@
 # CSE 216 PC Optimization Assignment (10 marks)
 
-**What you will do.** Measure your own Windows PC, remove preinstalled apps with a reviewed, pinned tool (Win11Debloat), decide your startup apps yourself, measure again, and explain what changed and why. Marks come from following the process and from your explanations, **never** from how much your PC improved.
+**What you will do.** Measure your own Windows PC, remove preinstalled apps with a reviewed, pinned tool (Win11Debloat), turn off as many startup apps as you can, measure again, and explain what changed and why. Marks come from following the process and from your explanations, **never** from how much your PC improved.
 
 ## 1. Requirements
 
@@ -28,8 +28,8 @@
 |---|---|---|
 | **1 Check** | Checks your PC, creates a restore point, restart 1 of 3 | 10 min |
 | **2 Before** | The PC measures itself; you copy the Geekbench scores | 20 min |
-| **3 Clean up** | Removes extra apps and turns off background work | 5 min |
-| **4 Choose** | You decide your startup apps; optional tweaks | 10 min |
+| **3 Clean up** | Removes extra apps, stops background apps, sets privacy settings | 5 min |
+| **4 Choose** | **You turn off as many startup apps as you can** (they stay installed); optional tweaks | 10 min |
 | **5 Restart** | You write a prediction; restarts 2 and 3 of 3 | 10 min |
 | **6 After** | The PC measures itself again; you answer the questions and upload your ZIP | 35 min |
 
@@ -47,7 +47,7 @@ The assignment script itself only:
 - Restarts the PC (3 times)
 - Installs and uninstalls Geekbench
 
-Step 3 runs Win11Debloat (pinned version) with a fixed list, turns off AI features, some Windows tasks and Edge's background running, and removes Adobe Reader's update task (see `LIGHTER-PC.md`); you see the full list and confirm first. Startup apps and optional tweaks change only if you change them yourself. Animations, printing and Microsoft Defender are never touched. After step 3, Settings may show **"Some settings are managed by your organization"**: this is expected and harmless.
+Step 3 runs Win11Debloat (pinned version) with a fixed list, stops AI features, some Windows tasks and background apps, sets privacy settings, and removes Adobe Reader's update task (see `LIGHTER-PC.md`); you confirm the full list first. Startup apps and optional tweaks change only if you change them yourself. Animations, printing and Microsoft Defender are never touched. After step 3, Settings or your browser may show **"Some settings are managed by your organization"**: this is expected and harmless.
 
 **Privacy.** Your ZIP contains your report, measurements, answers, hardware details (PC model, processor, RAM, graphics, motherboard, BIOS, disks, power and security settings) and a scrambled code that identifies the PC. It leaves out serial numbers, your user name, PC name and full process list. Geekbench publishes its results and hardware details on browser.geekbench.com, without your name.
 

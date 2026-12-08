@@ -48,6 +48,42 @@ function Set-EdgeBackgroundOff {
     foreach ($n in 'StartupBoostEnabled', 'BackgroundModeEnabled') { New-ItemProperty -Path $Key -Name $n -Value 0 -PropertyType DWord -Force | Out-Null }
 }
 
+$script:SystemApps = @('Microsoft.Windows.SecHealthUI_cw5n1h2txyewy', 'Microsoft.SecHealthUI_8wekyb3d8bbwe', 'Microsoft.WindowsStore_8wekyb3d8bbwe', 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe',
+    'Microsoft.Windows.Search_cw5n1h2txyewy', 'MicrosoftWindows.Client.CBS_cw5n1h2txyewy', 'Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy', 'Microsoft.Windows.ShellExperienceHost_cw5n1h2txyewy')
+$script:ExtraSettings = @(   # what Win11Debloat leaves out: Store apps in the background, and the safe privacy settings of O&O ShutUp10++
+    @('HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy', 'LetAppsRunInBackground', 'DWord', 2),
+    @('HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy', 'LetAppsRunInBackground_ForceAllowTheseApps', 'MultiString', $script:SystemApps),
+    @('HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy', 'LetAppsGetDiagnosticInfo', 'DWord', 2),
+    @('HKLM:\SOFTWARE\Policies\Microsoft\Windows\System', 'EnableActivityFeed', 'DWord', 0),
+    @('HKLM:\SOFTWARE\Policies\Microsoft\Windows\System', 'UploadUserActivities', 'DWord', 0),
+    @('HKLM:\SOFTWARE\Policies\Microsoft\Windows\System', 'AllowCrossDeviceClipboard', 'DWord', 0),
+    @('HKLM:\SOFTWARE\Policies\Microsoft\SQMClient\Windows', 'CEIPEnable', 'DWord', 0),
+    @('HKCU:\Software\Microsoft\Windows\CurrentVersion\SearchSettings', 'IsMSACloudSearchEnabled', 'DWord', 0),
+    @('HKCU:\Software\Microsoft\Windows\CurrentVersion\SearchSettings', 'IsAADCloudSearchEnabled', 'DWord', 0),
+    @('HKCU:\Control Panel\International\User Profile', 'HttpAcceptLanguageOptOut', 'DWord', 1)
+)
+
+function Test-BrowserInstalled {
+    param([string]$Exe)
+    return [bool](@('HKLM:', 'HKCU:') | Where-Object { Test-Path "$_\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\$Exe" })
+}
+
+function Set-ExtraSettings {
+    # Returns the names that could not be set; one failure never stops the step.
+    param([object[]]$Settings = $script:ExtraSettings)
+    $all = @($Settings)
+    if (Test-BrowserInstalled 'chrome.exe') { $all += , @('HKLM:\SOFTWARE\Policies\Google\Chrome', 'BackgroundModeEnabled', 'DWord', 0) }
+    if (Test-BrowserInstalled 'brave.exe') { $all += , @('HKLM:\SOFTWARE\Policies\BraveSoftware\Brave', 'BackgroundModeEnabled', 'DWord', 0) }
+    $failed = @()
+    foreach ($x in $all) {
+        try {
+            if (-not (Test-Path $x[0])) { New-Item -Path $x[0] -Force -ErrorAction Stop | Out-Null }
+            New-ItemProperty -Path $x[0] -Name $x[1] -PropertyType $x[2] -Value $x[3] -Force -ErrorAction Stop | Out-Null
+        } catch { $failed += $x[1] }
+    }
+    return $failed
+}
+
 function Get-SmartAppControlState {
     # 'On', 'Evaluation' or 'Off' (also when this Windows does not have it). Read-only.
     param([string]$Key = 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy')
@@ -148,7 +184,7 @@ function Invoke-DebloatStep {
         $show = @($p.humanList | Where-Object { -not ($skipTelemetry -and $_ -match 'telemetry') })
         $apps = @($show | Where-Object { $_ -like 'Removes app*' } | ForEach-Object { ($_ -split ': ', 2)[1] })
         $sets = @($show | Where-Object { $_ -notlike 'Removes app*' } | ForEach-Object { $_ -replace '^Changes setting: ', '' -replace '^Changes setting \((Windows 1[01])\): (.*)$', '$2 ($1)' -replace '^Removes scheduled task \(if present\): ', 'Remove ' })
-        $notes = @('Every background program uses memory and processor time, even when you never open it. This step removes apps and turns off background work you probably do not need.', 'Apps you do not have are skipped. You can reinstall removed apps from the Microsoft Store. Your documents, printing and Microsoft Defender are not changed.')
+        $notes = @('Every background program uses memory and processor time, even when you never open it. This step removes apps, stops others running in the background, and turns on safer privacy settings.', 'Apps you do not have are skipped. You can reinstall removed apps from the Microsoft Store. Your documents, printing and Microsoft Defender are not changed.')
         if ($skipTelemetry) { $notes += 'Smart App Control is active on this PC, so the Windows usage-data settings stay as they are.' }
         Set-PageScreen 3 'Clean up Windows' 'change' $notes @((New-PageBlock note -Text 'Sync OneNote and To Do, and export Journal, before you continue. These apps are removed, and notes saved only in them are lost.'), (New-PageBlock list -Title "Settings that change ($($sets.Count))" -Rows $sets), (New-PageBlock list -Title "Apps that are removed, if you have them ($($apps.Count))" -Rows $apps -Closed))
         $a = Read-TypedAnswer 'Type YES to make these changes, or NO to stop' @('YES', 'NO') -Page @{ YES = 'Make these changes' }
@@ -173,6 +209,7 @@ function Invoke-DebloatStep {
         $code = Invoke-Win11Debloat -Arguments $args0 -LogPath (Join-Path $lo 'win11debloat.log')
         if ($code -ne 0) { throw "Win11Debloat stopped with exit code $code. Try again. If it fails twice, reply on the Classroom assignment." }
         Set-EdgeBackgroundOff
+        $extra['settingsFailed'] = @(Set-ExtraSettings)
         $extra['tasksDisabled'] = @(Disable-ExtraTasks)
         $extra['adobeTasksRemoved'] = @(Remove-AdobeUpdateTasks -BackupFolder (Join-Path $lo 'adobe-tasks'))
         Set-Substage -Folder $Folder -Stage 'debloat' -Value 'ran'

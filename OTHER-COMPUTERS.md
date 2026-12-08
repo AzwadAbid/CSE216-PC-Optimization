@@ -33,7 +33,7 @@ Is it a work or school PC (managed by an organization)?
 | **Win11Debloat** | The tool step 3 uses (pinned version, reviewed settings only) | Its other options were not reviewed for this course |
 | **Winhance** | Debloat and settings tool with a graphical interface | Review every switch before applying |
 | **Optimizer** (hellzerg) | Settings and debloat tool | Some options disable security features; avoid those |
-| **O&O ShutUp10++** | Privacy settings tool | Use only its "recommended" settings; it cannot be version-pinned |
+| **O&O ShutUp10++** | Privacy settings tool | Not needed after step 3, which already sets its safe settings (ads, usage data, activity history, clipboard sync, search, Copilot, Recall). Some of its other settings weaken Defender or stop updates |
 | **WinUtil** (Chris Titus Tech) | Large tweak and install utility | Runs a live, unpinned script; dangerous toggles are one click away |
 
 Whatever tool you use: make a restore point first, read what each switch does, and change one thing at a time so you can tell what helped.

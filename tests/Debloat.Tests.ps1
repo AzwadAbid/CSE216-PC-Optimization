@@ -21,6 +21,7 @@ BeforeAll {
         $script:args = $null
         Mock Invoke-Win11Debloat { param($Arguments, $LogPath) $script:args = $Arguments; 0 }
         Mock Set-EdgeBackgroundOff { }
+        Mock Set-ExtraSettings { @() }
         Mock Get-SmartAppControlState { 'Off' }
         Mock Disable-ExtraTasks { @() }
         Mock Remove-AdobeUpdateTasks { @() }
@@ -65,6 +66,26 @@ Describe 'Invoke-DebloatStep' {
         $p.StartupBoostEnabled | Should -Be 0
         $p.BackgroundModeEnabled | Should -Be 0
         (Get-Item $k).ValueCount | Should -Be 2
+    }
+    It 'stops background apps and sets the privacy settings once, and the student sees them first' {
+        Invoke-DebloatStep -Folder (New-TestFolder) -ParamsPath $script:paramsPath
+        Should -Invoke Set-ExtraSettings -Times 1 -Exactly
+        $h = $script:params.humanList -join '|'
+        foreach ($x in 'Store apps running in the background', 'Chrome and Brave', 'activity history and clipboard', 'Windows search', 'language list', 'Customer Experience') { $h | Should -Match $x }
+    }
+    It 'Set-ExtraSettings writes every setting, and Chrome only when it is installed' {
+        Mock Test-BrowserInstalled { $false }
+        $k = "TestRegistry:\Extra$(Get-Random)"
+        $mine = @($script:ExtraSettings | ForEach-Object { , @("$k\$(($_[0] -split ':\\', 2)[1])", $_[1], $_[2], $_[3]) })
+        @(& (Get-Command Set-ExtraSettings -CommandType Function).ScriptBlock -Settings $mine).Count | Should -Be 0
+        $p = Get-ItemProperty "$k\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy"
+        $p.LetAppsRunInBackground | Should -Be 2
+        @($p.LetAppsRunInBackground_ForceAllowTheseApps) | Should -Contain 'Microsoft.WindowsStore_8wekyb3d8bbwe'
+        (Get-ItemProperty "$k\SOFTWARE\Policies\Microsoft\Windows\System").AllowCrossDeviceClipboard | Should -Be 0
+        Should -Invoke Test-BrowserInstalled -Times 2 -Exactly
+    }
+    It 'never touches Defender, SmartScreen, Windows Update, camera, microphone or location' {
+        ($script:ExtraSettings | ForEach-Object { $_[0] + '\' + $_[1] }) -join '|' | Should -Not -Match 'Defender|SmartScreen|WindowsUpdate|Camera|Microphone|Location|Spynet'
     }
     It 'leaves usage data alone when Smart App Control is <state>, and records it' -TestCases @(@{ state = 'On' }, @{ state = 'Evaluation' }) {
         param($state)

@@ -40,26 +40,19 @@ Describe 'Get-TaskManagerStartupItems' {
         Mock Get-FilePublisher { 'Someone' }
         @(Get-TaskManagerStartupItems | Where-Object Enabled).Count | Should -Be 2
     }
-    It 'OneDrive tagged Keep; HP Smart tagged KeepIfPrinter; Discord untagged' {
-        Mock Get-RunEntries { @(
-                [pscustomobject]@{ Name = 'OneDrive'; Command = '"C:\Users\x\AppData\Local\Microsoft\OneDrive\OneDrive.exe" /background'; Approval = $null },
-                [pscustomobject]@{ Name = 'Discord'; Command = 'C:\Users\x\AppData\Local\Discord\Update.exe --processStart Discord.exe'; Approval = $null }) }
-        Mock Get-FilePublisher { param($Path) if ($Path -match 'OneDrive') { 'Microsoft Corporation' } else { 'Discord Inc.' } }
-        Mock Get-PackagedStartupDefs { @([pscustomobject]@{ PackageFamilyName = 'AD2F1837.HPPrinterControl_v10z8vjag6ke6'; TaskId = 'HPSmart'; DisplayName = 'HP Smart'; Publisher = 'HP Inc.'; ManifestEnabled = $true }) }
-        $all = Get-TaskManagerStartupItems
-        ($all | Where-Object Name -eq 'OneDrive').Tag | Should -Be 'Keep'
-        ($all | Where-Object Name -eq 'HP Smart').Tag | Should -Be 'KeepIfPrinter'
-        ($all | Where-Object Name -eq 'Discord').Tag | Should -Be 'None'
+    It 'advises <advice> for <name>' -TestCases @(
+        @{ name = 'Discord'; publisher = 'Discord Inc.'; advice = 'Turn off' }, @{ name = 'Microsoft Teams'; publisher = 'Microsoft Corporation'; advice = 'Turn off' },
+        @{ name = 'MicrosoftEdgeAutoLaunch_0A1B2C'; publisher = 'Microsoft Corporation'; advice = 'Turn off' }, @{ name = 'Amdocs thing'; publisher = 'Amdocs'; advice = 'Turn off' },
+        @{ name = 'OneDrive'; publisher = 'Microsoft Corporation'; advice = 'Turn off; open it to sync your files' }, @{ name = 'GoogleDriveFS'; publisher = 'Google LLC'; advice = 'Turn off; open it to sync your files' },
+        @{ name = 'Realtek HD Audio'; publisher = 'Realtek Semiconductor'; advice = 'Turn off; on again if something stops' }, @{ name = 'HP Smart'; publisher = 'HP Inc.'; advice = 'Turn off; on again if something stops' },
+        @{ name = 'SecurityHealth'; publisher = 'Microsoft Corporation'; advice = 'Leave on: security' }, @{ name = 'ESET GUI'; publisher = 'ESET, spol. s r.o.'; advice = 'Leave on: security' }) {
+        param($name, $publisher, $advice)
+        Get-StartupAdvice (Get-StartupTag -Name $name -Publisher $publisher) | Should -Be $advice
     }
-    It 'Teams and Edge are suggested to turn off, although Microsoft makes them' {
-        Get-StartupTag -Name 'Microsoft Teams' -Publisher 'Microsoft Corporation' | Should -Be 'Suggest'
-        Get-StartupTag -Name 'MicrosoftEdgeAutoLaunch_0A1B2C' -Publisher 'Microsoft Corporation' | Should -Be 'Suggest'
-        Get-StartupTag -Name 'SecurityHealth' -Publisher 'Microsoft Corporation' | Should -Be 'Keep'
-    }
-    It 'security vendor is Keep' {
-        Get-StartupTag -Name 'ESET GUI' -Publisher 'ESET, spol. s r.o.' | Should -Be 'Keep'
-        Get-StartupTag -Name 'Realtek HD Audio' -Publisher 'Realtek Semiconductor' | Should -Be 'Keep'
-        Get-StartupTag -Name 'Amdocs thing' -Publisher 'Amdocs' | Should -Be 'None'
+    It 'no student text still says that turning nothing off is fine' {
+        $r = Split-Path $PSScriptRoot
+        Get-ChildItem "$r\steps", "$r\lib", "$r\page", "$r\README.md", "$r\INSTRUCTIONS.html" -File | Select-String -Pattern 'nothing off is|Disabling nothing is|do not need at startup' | Should -BeNullOrEmpty
+        foreach ($f in 'steps\startup.ps1', 'INSTRUCTIONS.html') { Get-Content -Raw "$r\$f" | Should -Match 'as many apps as you can[\s\S]*stay on the PC|stay on the PC[\s\S]*as many apps as you can' }
     }
 }
 

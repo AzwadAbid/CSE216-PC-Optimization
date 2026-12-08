@@ -8,7 +8,7 @@ Your browser is often the program that uses the most memory.
 
 | Browser | What to change |
 |---|---|
-| Chrome | Settings > Performance > turn on **Memory Saver**. Settings > System > turn off **Continue running background apps when Google Chrome is closed**. |
+| Chrome | Settings > Performance > turn on **Memory Saver**. Step 3 already stops Chrome running after you close it. |
 | Edge | Settings > System and performance > Performance > choose a shorter time for **Put inactive tabs to sleep**. |
 | Both | Remove extensions you do not use. Add **uBlock Origin Lite** from the browser's own extension store to block ads. |
 
@@ -28,7 +28,7 @@ Open PowerShell and run the line for the program you want. Each line installs on
 
 Keep Adobe Reader if you fill in or sign PDF forms. Uninstall the old program only when you are sure you do not need it.
 
-**Chat, meeting and music apps:** closing them saves more than replacing them. Stop WhatsApp, Discord, Teams, Zoom and Spotify from starting with Windows, and open them when you need them.
+**Chat, meeting and music apps:** closing them saves more than replacing them. If you left WhatsApp, Discord, Teams, Zoom or Spotify on in step 4, turn it off in **Task Manager > Startup apps**. Your programs stay installed; open them when you need them.
 
 ## 3. Adobe Reader updates
 
@@ -41,6 +41,10 @@ To put the task back yourself: open **Task Scheduler** as administrator > Action
 - Windows 11: press **Win+N** and turn on **Do Not Disturb** while you study. Windows 10: use **Focus assist**.
 - In your browser's notification settings, block websites you do not know.
 - Keep security alerts and Google Classroom notifications on.
+
+**An app no longer notifies you?** Step 3 stops Store apps running while they are closed. To allow them again, open PowerShell as administrator, run this line and restart:
+
+`Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy' LetAppsRunInBackground`
 
 ## 5. Programs from your laptop maker
 

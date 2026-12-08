@@ -11,7 +11,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 "Segoe UI",system-ui,sans-serif}
 main{max-width:620px;margin:auto;padding:24px 20px 48px}
-@page{size:412px 780px;margin:24px 22px}
+@page{size:412px 800px;margin:24px 22px}
 @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}main{padding:0;max-width:none}}
 </style>
 </head>
@@ -58,7 +58,7 @@ main{max-width:620px;margin:auto;padding:24px 20px 48px}
 <tr><th>1 Check</th><td>Restore point</td><td>10 min</td></tr>
 <tr><th>2 Before</th><td>PC works alone</td><td>20 min</td></tr>
 <tr><th>3 Clean up</th><td>Remove extra apps</td><td>5 min</td></tr>
-<tr><th>4 Choose</th><td>Startup apps</td><td>10 min</td></tr>
+<tr><th>4 Choose</th><td>Turn off startup apps</td><td>10 min</td></tr>
 <tr><th>5 Restart</th><td>Predict, restart twice</td><td>10 min</td></tr>
 <tr><th>6 After</th><td>Measure, answer, upload</td><td>35 min</td></tr>
 </table>
@@ -124,9 +124,9 @@ main{max-width:620px;margin:auto;padding:24px 20px 48px}
 <div class="rail" aria-hidden="true"><i class="p"></i><i class="p"></i><i class="n"></i><i></i><i></i><i></i></div>
 <h2>3 Clean up</h2>
 <ol>
-<li>Read what will change and which apps are removed.</li>
+<li>Read the list. This step removes extra apps, stops background apps and sets privacy settings.</li>
 <li>Click <span class="b">Make these changes</span>.</li>
-<li>Wait a few minutes. The taskbar may flicker. This is normal.</li>
+<li>Wait a few minutes. The taskbar may flicker.</li>
 </ol>
 </section>
 
@@ -135,11 +135,12 @@ main{max-width:620px;margin:auto;padding:24px 20px 48px}
 <h2>4 Choose</h2>
 <ol>
 <li>Click <span class="b">Open Task Manager</span>.</li>
-<li>Right-click an app you do not need at startup and choose <b>Disable</b>.</li>
+<li>Right-click an app and choose <b>Disable</b>. Do this for as many apps as you can, if possible all except security apps.</li>
 <li>Go back to the page and click <span class="b">I am finished</span>.</li>
-<li>Optional tweaks: you can skip them all. They give no extra marks.</li>
+<li>You can skip all the optional tweaks.</li>
 </ol>
-<div class="box care"><b>Remember your reasons</b>You explain why you turned each app off or kept it. This is worth 1.5 marks. Turning nothing off is also fine.</div>
+<div class="box leave"><b>Please try this: it usually helps the most</b>Nothing is uninstalled. Your programs stay on the PC and open when you click them. They just stop slowing the PC down in the background.</div>
+<div class="box care"><b>Remember your reasons</b>Explaining each choice is worth 1.5 marks.</div>
 </section>
 
 <section id="g5">
@@ -175,7 +176,9 @@ main{max-width:620px;margin:auto;padding:24px 20px 48px}
 <dt>No page opens</dt><dd>This is normal while the PC measures. Otherwise, click the black window and press T.</dd>
 <dt>It says you must restart</dt><dd>Use Restart, not Shut down. Then log in straight away.</dd>
 <dt>It says "PowerShell is in a restricted mode"</dt><dd>Use a different PC. Do not turn off Smart App Control or Microsoft Defender.</dd>
-<dt>Settings says "managed by your organization"</dt><dd>This is expected after step 3.</dd>
+<dt>The touchpad, sound, hotkeys or printer stopped working after step 4</dt><dd>Open Task Manager, then Startup apps. Right-click its app and choose Enable. It starts again after the next restart.</dd>
+<dt>An app no longer notifies you</dt><dd>Open the app and leave it open. LIGHTER-PC in the download shows how to let apps run in the background again.</dd>
+<dt>Settings or your browser says "managed by your organization"</dt><dd>This is expected after step 3.</dd>
 <dt>You want to start again from step 1</dt><dd>Click Start over at the top of the page. In the black window, type START OVER at a question. Your old files are kept.</dd>
 <dt>You want to undo the changes</dt><dd>Open Start, type "Create a restore point", choose System Restore, then CSE216-Before-Tweaks. Reinstall removed apps from the Microsoft Store. To do the assignment after this, use Start over.</dd>
 <dt>Anything else</dt><dd>Reply on the Classroom assignment with a photo of the screen, before the deadline.</dd>
